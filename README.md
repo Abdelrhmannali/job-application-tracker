@@ -16,8 +16,8 @@ Built with Laravel, token authentication through Sanctum, and a test suite that 
 - **Filtering and sorting** - filter applications by status or company, search across role and company name, sort by date or role, paginate with a configurable page size.
 - **Ownership** - every record is scoped to the authenticated user. Another user's records answer `404`, not `403`, so ids are not confirmed.
 - **Validation** - dedicated form requests with per-field messages, including "salary_min must not be greater than salary_max".
-- **Tests** - 37 feature tests covering auth, CRUD, validation, filtering and cross-user isolation.
-- **CI** - GitHub Actions runs the test suite on PHP 8.3 and 8.4, checks code style with Pint, and builds the Docker image.
+- **Tests** - 37 feature tests covering auth, CRUD, validation, filtering and cross-user isolation, plus unit tests for the status enum.
+- **CI** - GitHub Actions runs the test suite on PHP 8.4, checks code style with Pint, and builds the Docker image.
 - **Docker** - a `Dockerfile` for the app and a `docker-compose.yml` with MySQL 8.4.
 
 ## Tech stack
@@ -25,7 +25,7 @@ Built with Laravel, token authentication through Sanctum, and a test suite that 
 | Layer | Choice |
 | --- | --- |
 | Framework | Laravel 13 |
-| Language | PHP 8.3+ |
+| Language | PHP 8.4+ |
 | Auth | Laravel Sanctum (bearer tokens) |
 | Database | SQLite by default, MySQL in Docker |
 | Tests | PHPUnit feature tests, in-memory SQLite |
@@ -34,7 +34,7 @@ Built with Laravel, token authentication through Sanctum, and a test suite that 
 
 ## Getting started
 
-Requirements: PHP 8.3 or newer, Composer.
+Requirements: PHP 8.4 or newer, Composer.
 
 ```bash
 git clone https://github.com/Abdelrhmannali/job-application-tracker.git
@@ -200,7 +200,7 @@ Paginated responses carry `data`, `links` and `meta` (`current_page`, `last_page
 ## Testing
 
 ```bash
-php artisan test          # 37 feature tests
+php artisan test          # 37 feature tests and 4 unit tests
 vendor/bin/pint --test    # code style
 ```
 
