@@ -1,0 +1,30 @@
+<?php
+
+use App\Http\Controllers\Api\ApplicationController;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CompanyController;
+use App\Http\Controllers\Api\InterviewController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', fn () => response()->json([
+    'name' => config('app.name'),
+    'version' => '1.0.0',
+    'status' => 'ok',
+]));
+
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login']);
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/user', [AuthController::class, 'me']);
+    Route::post('/logout', [AuthController::class, 'logout']);
+
+    Route::apiResource('companies', CompanyController::class);
+    Route::apiResource('applications', ApplicationController::class);
+
+    Route::get('/applications/{application}/interviews', [InterviewController::class, 'index']);
+    Route::post('/applications/{application}/interviews', [InterviewController::class, 'store']);
+    Route::get('/interviews/{interview}', [InterviewController::class, 'show']);
+    Route::match(['put', 'patch'], '/interviews/{interview}', [InterviewController::class, 'update']);
+    Route::delete('/interviews/{interview}', [InterviewController::class, 'destroy']);
+});

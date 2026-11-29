@@ -1,0 +1,236 @@
+# Job Application Tracker API
+
+[![CI](https://github.com/Abdelrhmannali/job-application-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/Abdelrhmannali/job-application-tracker/actions/workflows/ci.yml)
+
+A REST API for keeping a job search organised: the companies you are talking to, the roles you applied for, where each application stands, and the interviews you have scheduled.
+
+Built with Laravel, token authentication through Sanctum, and a test suite that runs on every push.
+
+## Features
+
+- **Token authentication** - register, log in, log out and fetch the current user. Each login issues its own Sanctum token, and logging out revokes only that token.
+- **Companies** - one record per company, unique per user, with website, location and notes.
+- **Applications** - role, status, source, job URL, location, salary range, application date and notes. Deleting a company deletes its applications.
+- **Status pipeline** - `applied` → `screening` → `interview` → `offer`, or `rejected` / `withdrawn` when an application leaves the pipeline.
+- **Interviews** - scheduled per application with a type (phone, technical, on-site, HR, other), duration, location and a `completed` flag.
+- **Filtering and sorting** - filter applications by status or company, search across role and company name, sort by date or role, paginate with a configurable page size.
+- **Ownership** - every record is scoped to the authenticated user. Another user's records answer `404`, not `403`, so ids are not confirmed.
+- **Validation** - dedicated form requests with per-field messages, including "salary_min must not be greater than salary_max".
+- **Tests** - 37 feature tests covering auth, CRUD, validation, filtering and cross-user isolation.
+- **CI** - GitHub Actions runs the test suite on PHP 8.3 and 8.4, checks code style with Pint, and builds the Docker image.
+- **Docker** - a `Dockerfile` for the app and a `docker-compose.yml` with MySQL 8.4.
+
+## Tech stack
+
+| Layer | Choice |
+| --- | --- |
+| Framework | Laravel 13 |
+| Language | PHP 8.3+ |
+| Auth | Laravel Sanctum (bearer tokens) |
+| Database | SQLite by default, MySQL in Docker |
+| Tests | PHPUnit feature tests, in-memory SQLite |
+| Style | Laravel Pint |
+| CI | GitHub Actions |
+
+## Getting started
+
+Requirements: PHP 8.3 or newer, Composer.
+
+```bash
+git clone https://github.com/Abdelrhmannali/job-application-tracker.git
+cd job-application-tracker
+
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed   # --seed loads a demo account with a few applications
+php artisan serve
+```
+
+The API is then available at `http://localhost:8000/api`. The demo account from the seeder is `demo@example.com` with the password `password`.
+
+## Running with Docker
+
+The compose file starts the app on port 8000 and a MySQL 8.4 database behind it.
+
+```bash
+cp .env.example .env
+php artisan key:generate --show   # copy the printed key into APP_KEY in .env
+docker compose up --build
+```
+
+The container waits for the database, runs `php artisan migrate --force`, then serves the API. Set `RUN_MIGRATIONS=false` to skip migrations on restart.
+
+## API endpoints
+
+All endpoints are prefixed with `/api`. Authenticated endpoints expect `Authorization: Bearer <token>` and `Accept: application/json`.
+
+| Method | Endpoint | Description | Auth |
+| --- | --- | --- | --- |
+| GET | `/api` | Service name, version and status | No |
+| POST | `/api/register` | Create an account and receive a token | No |
+| POST | `/api/login` | Exchange credentials for a token | No |
+| GET | `/api/user` | The authenticated user | Yes |
+| POST | `/api/logout` | Revoke the current token | Yes |
+| GET | `/api/companies` | List companies (with application counts) | Yes |
+| POST | `/api/companies` | Create a company | Yes |
+| GET | `/api/companies/{id}` | Show a company | Yes |
+| PATCH | `/api/companies/{id}` | Update a company | Yes |
+| DELETE | `/api/companies/{id}` | Delete a company and its applications | Yes |
+| GET | `/api/applications` | List applications (filter, search, sort, paginate) | Yes |
+| POST | `/api/applications` | Track a new application | Yes |
+| GET | `/api/applications/{id}` | Show an application with its interviews | Yes |
+| PATCH | `/api/applications/{id}` | Update an application | Yes |
+| DELETE | `/api/applications/{id}` | Delete an application and its interviews | Yes |
+| GET | `/api/applications/{id}/interviews` | List the interviews of an application | Yes |
+| POST | `/api/applications/{id}/interviews` | Schedule an interview | Yes |
+| GET | `/api/interviews/{id}` | Show an interview | Yes |
+| PATCH | `/api/interviews/{id}` | Update or complete an interview | Yes |
+| DELETE | `/api/interviews/{id}` | Delete an interview | Yes |
+
+### Authentication
+
+```bash
+# Register
+curl -X POST http://localhost:8000/api/register \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Abdelrhman Ali","email":"you@example.com","password":"password123","password_confirmation":"password123","device_name":"laptop"}'
+
+# Log in
+curl -X POST http://localhost:8000/api/login \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"you@example.com","password":"password123","device_name":"laptop"}'
+```
+
+Both respond with:
+
+```json
+{
+  "data": {
+    "user": { "id": 1, "name": "Abdelrhman Ali", "email": "you@example.com", "created_at": "2026-11-29T17:00:00+00:00" },
+    "token": "1|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "token_type": "Bearer"
+  }
+}
+```
+
+### Tracking an application
+
+```bash
+TOKEN="1|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+
+curl -X POST http://localhost:8000/api/applications \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{
+        "company_id": 1,
+        "role": "Backend Engineer",
+        "source": "linkedin",
+        "job_url": "https://acme.example.com/jobs/42",
+        "location": "Remote",
+        "salary_min": 60000,
+        "salary_max": 85000,
+        "currency": "USD",
+        "applied_at": "2026-11-20",
+        "notes": "Referred by a former colleague."
+      }'
+```
+
+An application is returned as:
+
+```json
+{
+  "data": {
+    "id": 1,
+    "role": "Backend Engineer",
+    "status": "applied",
+    "status_label": "Applied",
+    "source": "linkedin",
+    "job_url": "https://acme.example.com/jobs/42",
+    "location": "Remote",
+    "salary": { "min": 60000, "max": 85000, "currency": "USD" },
+    "applied_at": "2026-11-20",
+    "notes": "Referred by a former colleague.",
+    "company": { "id": 1, "name": "Acme Corp", "website": "https://acme.example.com", "location": "Remote" },
+    "interviews_count": 0,
+    "created_at": "2026-11-29T17:00:00+00:00",
+    "updated_at": "2026-11-29T17:00:00+00:00"
+  }
+}
+```
+
+### Scheduling an interview
+
+```bash
+curl -X POST http://localhost:8000/api/applications/1/interviews \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{"type":"technical","scheduled_at":"2026-12-08 14:00:00","duration_minutes":60,"location":"Google Meet","notes":"Live coding exercise."}'
+```
+
+Interview types are `phone`, `technical`, `onsite`, `hr` and `other`. Mark one as done with `PATCH /api/interviews/{id}` and `{"completed": true}`.
+
+### Filtering, sorting and pagination
+
+| Query parameter | Applies to | Example |
+| --- | --- | --- |
+| `status` | applications | `?status=interview` |
+| `company_id` | applications | `?company_id=3` |
+| `search` | applications, companies | `?search=platform` |
+| `sort` | applications | `?sort=applied_at&direction=asc` |
+| `per_page` | all lists | `?per_page=50` (max 100) |
+
+Paginated responses carry `data`, `links` and `meta` (`current_page`, `last_page`, `per_page`, `total`).
+
+### Status codes
+
+| Code | When |
+| --- | --- |
+| 200 | Successful read or update |
+| 201 | Resource created |
+| 204 | Deleted, or logged out |
+| 401 | Missing or revoked token |
+| 404 | Record not found, or owned by another user |
+| 422 | Validation failed, with an `errors` object per field |
+
+## Testing
+
+```bash
+php artisan test          # 37 feature tests
+vendor/bin/pint --test    # code style
+```
+
+The suite runs against an in-memory SQLite database, so it needs no setup.
+
+## Project structure
+
+```
+app/
+├── Enums/                  ApplicationStatus, InterviewType
+├── Http/
+│   ├── Controllers/Api/    Auth, Company, Application, Interview
+│   ├── Requests/           one form request per write endpoint
+│   └── Resources/          API resources for every model
+└── Models/                 User, Company, Application, Interview
+database/
+├── factories/              model factories used by the tests and seeder
+├── migrations/             companies, applications, interviews
+└── seeders/                demo account with a small pipeline
+routes/api.php              every endpoint
+tests/Feature/              auth, companies, applications, interviews, health
+```
+
+## Roadmap
+
+- [x] Token auth, companies, applications, interviews, validation, tests, Docker, CI
+- [ ] Stats endpoint: applications per status, response rate, interview conversion
+- [ ] Saved filters and reminders for upcoming interviews
+- [ ] OpenAPI specification
+
+## License
+
+MIT. See [LICENSE](LICENSE).
