@@ -72,6 +72,7 @@ All endpoints are prefixed with `/api`. Authenticated endpoints expect `Authoriz
 | POST | `/api/login` | Exchange credentials for a token | No |
 | GET | `/api/user` | The authenticated user | Yes |
 | POST | `/api/logout` | Revoke the current token | Yes |
+| GET | `/api/stats` | Totals, counts per status, response and interview rates, upcoming interviews | Yes |
 | GET | `/api/companies` | List companies (with application counts) | Yes |
 | POST | `/api/companies` | Create a company | Yes |
 | GET | `/api/companies/{id}` | Show a company | Yes |
@@ -227,7 +228,7 @@ tests/Feature/              auth, companies, applications, interviews, health
 ## Roadmap
 
 - [x] Token auth, companies, applications, interviews, validation, tests, Docker, CI
-- [ ] Stats endpoint: applications per status, response rate, interview conversion
+- [x] Stats endpoint: applications per status, response rate, interview conversion
 - [ ] Saved filters and reminders for upcoming interviews
 - [ ] OpenAPI specification
 
