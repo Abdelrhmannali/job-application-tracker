@@ -29,6 +29,23 @@ class InterviewController extends Controller
     }
 
     /**
+     * List the upcoming interviews across all of the user's applications,
+     * soonest first.
+     */
+    public function upcoming(Request $request): AnonymousResourceCollection
+    {
+        return InterviewResource::collection(
+            Interview::query()
+                ->with('application.company')
+                ->whereHas('application', fn ($query) => $query->where('user_id', $request->user()->id))
+                ->where('completed', false)
+                ->where('scheduled_at', '>=', now())
+                ->orderBy('scheduled_at')
+                ->get()
+        );
+    }
+
+    /**
      * Schedule an interview for an application.
      */
     public function store(StoreInterviewRequest $request, int $application): JsonResponse

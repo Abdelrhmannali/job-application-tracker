@@ -85,6 +85,7 @@ All endpoints are prefixed with `/api`. Authenticated endpoints expect `Authoriz
 | DELETE | `/api/applications/{id}` | Delete an application and its interviews | Yes |
 | GET | `/api/applications/{id}/interviews` | List the interviews of an application | Yes |
 | POST | `/api/applications/{id}/interviews` | Schedule an interview | Yes |
+| GET | `/api/interviews/upcoming` | Upcoming incomplete interviews across all applications, soonest first | Yes |
 | GET | `/api/interviews/{id}` | Show an interview | Yes |
 | PATCH | `/api/interviews/{id}` | Update or complete an interview | Yes |
 | DELETE | `/api/interviews/{id}` | Delete an interview | Yes |
@@ -229,7 +230,8 @@ tests/Feature/              auth, companies, applications, interviews, health
 
 - [x] Token auth, companies, applications, interviews, validation, tests, Docker, CI
 - [x] Stats endpoint: applications per status, response rate, interview conversion
-- [ ] Saved filters and reminders for upcoming interviews
+- [x] Upcoming interviews endpoint across all applications
+- [ ] Saved filters and interview reminders
 - [ ] OpenAPI specification
 
 ## License

@@ -27,6 +27,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/applications/{application}/interviews', [InterviewController::class, 'index']);
     Route::post('/applications/{application}/interviews', [InterviewController::class, 'store']);
+    Route::get('/interviews/upcoming', [InterviewController::class, 'upcoming']);
     Route::get('/interviews/{interview}', [InterviewController::class, 'show']);
     Route::match(['put', 'patch'], '/interviews/{interview}', [InterviewController::class, 'update']);
     Route::delete('/interviews/{interview}', [InterviewController::class, 'destroy']);

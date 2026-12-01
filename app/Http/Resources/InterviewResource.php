@@ -26,6 +26,12 @@ class InterviewResource extends JsonResource
             'location' => $this->location,
             'notes' => $this->notes,
             'completed' => $this->completed,
+            'application' => $this->whenLoaded('application', fn () => [
+                'id' => $this->application->id,
+                'role' => $this->application->role,
+                'status' => $this->application->status->value,
+                'company' => $this->application->company?->name,
+            ]),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];
