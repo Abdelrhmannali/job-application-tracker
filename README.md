@@ -90,6 +90,8 @@ All endpoints are prefixed with `/api`. Authenticated endpoints expect `Authoriz
 | PATCH | `/api/interviews/{id}` | Update or complete an interview | Yes |
 | DELETE | `/api/interviews/{id}` | Delete an interview | Yes |
 
+The full spec is in [docs/openapi.yaml](docs/openapi.yaml), ready for Swagger UI, Postman or Insomnia.
+
 ### Authentication
 
 ```bash
@@ -232,7 +234,7 @@ tests/Feature/              auth, companies, applications, interviews, health
 - [x] Stats endpoint: applications per status, response rate, interview conversion
 - [x] Upcoming interviews endpoint across all applications
 - [ ] Saved filters and interview reminders
-- [ ] OpenAPI specification
+- [x] OpenAPI specification (docs/openapi.yaml)
 
 ## License
 
