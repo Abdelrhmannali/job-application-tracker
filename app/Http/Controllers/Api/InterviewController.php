@@ -30,7 +30,8 @@ class InterviewController extends Controller
 
     /**
      * List the upcoming interviews across all of the user's applications,
-     * soonest first.
+     * soonest first. Pass ?days=N (1-365) to only
+     * look that many days ahead.
      */
     public function upcoming(Request $request): AnonymousResourceCollection
     {
@@ -40,6 +41,10 @@ class InterviewController extends Controller
                 ->whereHas('application', fn ($query) => $query->where('user_id', $request->user()->id))
                 ->where('completed', false)
                 ->where('scheduled_at', '>=', now())
+                ->when($request->filled('days'), function ($query) use ($request) {
+                    $days = min(max($request->integer('days'), 1), 365);
+                    $query->where('scheduled_at', '<=', now()->addDays($days));
+                })
                 ->orderBy('scheduled_at')
                 ->get()
         );

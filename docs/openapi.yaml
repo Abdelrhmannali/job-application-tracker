@@ -356,6 +356,11 @@ paths:
     get:
       tags: [Interviews]
       summary: Upcoming incomplete interviews across all applications, soonest first
+      parameters:
+        - name: days
+          in: query
+          description: Only include interviews within this many days from now
+          schema: { type: integer, minimum: 1, maximum: 365 }
       responses:
         '200':
           description: Interviews scheduled from now on, with role and company inline

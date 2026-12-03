@@ -84,4 +84,30 @@ class UpcomingInterviewsTest extends TestCase
             ->assertOk()
             ->assertExactJson(['data' => []]);
     }
+
+    public function test_days_parameter_limits_how_far_ahead_to_look(): void
+    {
+        $user = User::factory()->create();
+        $application = Application::factory()->for($user)
+            ->for(Company::factory()->for($user)->create())
+            ->create();
+
+        $soon = Interview::factory()->for($application)->create([
+            'scheduled_at' => now()->addDays(2),
+            'completed' => false,
+        ]);
+        Interview::factory()->for($application)->create([
+            'scheduled_at' => now()->addDays(20),
+            'completed' => false,
+        ]);
+
+        Sanctum::actingAs($user);
+
+        $response = $this->getJson('/api/interviews/upcoming?days=7')
+            ->assertOk()
+            ->assertJsonCount(1, 'data');
+        $this->assertSame($soon->id, $response->json('data.0.id'));
+
+        $this->getJson('/api/interviews/upcoming?days=30')->assertJsonCount(2, 'data');
+    }
 }
