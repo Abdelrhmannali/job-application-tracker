@@ -139,6 +139,20 @@ class ApplicationTest extends TestCase
         $this->assertSame(0, $this->getJson('/api/applications?search=Nobody')->json('meta.total'));
     }
 
+    public function test_applications_can_be_filtered_by_applied_date_range(): void
+    {
+        $user = User::factory()->create();
+        $company = Company::factory()->for($user)->create();
+        foreach (['2026-01-10', '2026-02-10', '2026-03-10'] as $date) {
+            Application::factory()->for($user)->for($company)->create(['applied_at' => $date]);
+        }
+        Sanctum::actingAs($user);
+
+        $this->assertSame(2, $this->getJson('/api/applications?applied_from=2026-02-01')->json('meta.total'));
+        $this->assertSame(2, $this->getJson('/api/applications?applied_to=2026-02-10')->json('meta.total'));
+        $this->assertSame(1, $this->getJson('/api/applications?applied_from=2026-02-01&applied_to=2026-02-28')->json('meta.total'));
+    }
+
     public function test_a_user_can_move_an_application_through_statuses(): void
     {
         $user = User::factory()->create();

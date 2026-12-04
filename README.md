@@ -78,7 +78,7 @@ All endpoints are prefixed with `/api`. Authenticated endpoints expect `Authoriz
 | GET | `/api/companies/{id}` | Show a company | Yes |
 | PATCH | `/api/companies/{id}` | Update a company | Yes |
 | DELETE | `/api/companies/{id}` | Delete a company and its applications | Yes |
-| GET | `/api/applications` | List applications (filter, search, sort, paginate) | Yes |
+| GET | `/api/applications` | List applications (filter by status, company or `applied_from`/`applied_to` dates; search, sort, paginate) | Yes |
 | POST | `/api/applications` | Track a new application | Yes |
 | GET | `/api/applications/{id}` | Show an application with its interviews | Yes |
 | PATCH | `/api/applications/{id}` | Update an application | Yes |

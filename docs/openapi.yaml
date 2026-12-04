@@ -220,6 +220,14 @@ paths:
         - name: company_id
           in: query
           schema: { type: integer }
+        - name: applied_from
+          in: query
+          description: Only applications applied on or after this date
+          schema: { type: string, format: date }
+        - name: applied_to
+          in: query
+          description: Only applications applied on or before this date
+          schema: { type: string, format: date }
         - name: search
           in: query
           description: Matches the role or the company name

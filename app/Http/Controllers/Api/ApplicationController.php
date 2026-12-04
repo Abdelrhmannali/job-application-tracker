@@ -38,6 +38,12 @@ class ApplicationController extends Controller
             ->when($request->filled('company_id'), function ($query) use ($request) {
                 $query->where('company_id', $request->integer('company_id'));
             })
+            ->when($request->date('applied_from'), function ($query, $date) {
+                $query->whereDate('applied_at', '>=', $date);
+            })
+            ->when($request->date('applied_to'), function ($query, $date) {
+                $query->whereDate('applied_at', '<=', $date);
+            })
             ->when($request->filled('search'), function ($query) use ($request) {
                 $term = '%'.$request->string('search').'%';
 
