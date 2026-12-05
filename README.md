@@ -94,6 +94,8 @@ The full spec is in [docs/openapi.yaml](docs/openapi.yaml), ready for Swagger UI
 
 ### Authentication
 
+`/api/register` and `/api/login` are rate limited to 10 requests per minute per IP; extra requests get `429 Too Many Requests`.
+
 ```bash
 # Register
 curl -X POST http://localhost:8000/api/register \

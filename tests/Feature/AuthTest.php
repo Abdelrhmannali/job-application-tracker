@@ -131,4 +131,15 @@ class AuthTest extends TestCase
             ->getJson('/api/user')
             ->assertUnauthorized();
     }
+
+    public function test_login_attempts_are_rate_limited(): void
+    {
+        for ($attempt = 0; $attempt < 10; $attempt++) {
+            $this->postJson('/api/login', ['email' => 'nobody@example.com', 'password' => 'wrong-password'])
+                ->assertStatus(422);
+        }
+
+        $this->postJson('/api/login', ['email' => 'nobody@example.com', 'password' => 'wrong-password'])
+            ->assertStatus(429);
+    }
 }

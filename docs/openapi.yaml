@@ -55,6 +55,7 @@ paths:
                 device_name: { type: string, maxLength: 255, description: Label for the issued token }
       responses:
         '201': { $ref: '#/components/responses/TokenIssued' }
+        '429': { description: Too many attempts, limit is 10 per minute }
         '422': { $ref: '#/components/responses/ValidationError' }
 
   /login:
@@ -75,6 +76,7 @@ paths:
                 device_name: { type: string, maxLength: 255 }
       responses:
         '200': { $ref: '#/components/responses/TokenIssued' }
+        '429': { description: Too many attempts, limit is 10 per minute }
         '422': { $ref: '#/components/responses/ValidationError' }
 
   /user:
