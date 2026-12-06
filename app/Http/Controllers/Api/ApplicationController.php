@@ -32,26 +32,13 @@ class ApplicationController extends Controller
         $applications = $request->user()->applications()
             ->with('company')
             ->withCount('interviews')
-            ->when($request->filled('status'), function ($query) use ($request) {
-                $query->where('status', $request->string('status')->toString());
-            })
-            ->when($request->filled('company_id'), function ($query) use ($request) {
-                $query->where('company_id', $request->integer('company_id'));
-            })
-            ->when($request->date('applied_from'), function ($query, $date) {
-                $query->whereDate('applied_at', '>=', $date);
-            })
-            ->when($request->date('applied_to'), function ($query, $date) {
-                $query->whereDate('applied_at', '<=', $date);
-            })
-            ->when($request->filled('search'), function ($query) use ($request) {
-                $term = '%'.$request->string('search').'%';
-
-                $query->where(function ($query) use ($term) {
-                    $query->where('role', 'like', $term)
-                        ->orWhereHas('company', fn ($company) => $company->where('name', 'like', $term));
-                });
-            })
+            ->filter([
+                'status' => $request->input('status'),
+                'company_id' => $request->input('company_id'),
+                'applied_from' => $request->input('applied_from'),
+                'applied_to' => $request->input('applied_to'),
+                'search' => $request->input('search'),
+            ])
             ->orderBy($sort, $direction)
             ->orderByDesc('id')
             ->paginate(min(max($request->integer('per_page', 15), 1), 100))

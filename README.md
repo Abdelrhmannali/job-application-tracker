@@ -14,9 +14,10 @@ Built with Laravel, token authentication through Sanctum, and a test suite that 
 - **Status pipeline** - `applied` → `screening` → `interview` → `offer`, or `rejected` / `withdrawn` when an application leaves the pipeline.
 - **Interviews** - scheduled per application with a type (phone, technical, on-site, HR, other), duration, location and a `completed` flag.
 - **Filtering and sorting** - filter applications by status or company, search across role and company name, sort by date or role, paginate with a configurable page size.
+- **Saved filters** - store a named set of application filters once, then re-run it against `/api/saved-filters/{id}/applications` instead of rebuilding the query string.
 - **Ownership** - every record is scoped to the authenticated user. Another user's records answer `404`, not `403`, so ids are not confirmed.
 - **Validation** - dedicated form requests with per-field messages, including "salary_min must not be greater than salary_max".
-- **Tests** - 37 feature tests covering auth, CRUD, validation, filtering and cross-user isolation, plus unit tests for the status enum.
+- **Tests** - 57 feature tests covering auth, CRUD, validation, filtering, saved filters and cross-user isolation, plus unit tests for the status enum.
 - **CI** - GitHub Actions runs the test suite on PHP 8.4, checks code style with Pint, and builds the Docker image.
 - **Docker** - a `Dockerfile` for the app and a `docker-compose.yml` with MySQL 8.4.
 
@@ -89,6 +90,12 @@ All endpoints are prefixed with `/api`. Authenticated endpoints expect `Authoriz
 | GET | `/api/interviews/{id}` | Show an interview | Yes |
 | PATCH | `/api/interviews/{id}` | Update or complete an interview | Yes |
 | DELETE | `/api/interviews/{id}` | Delete an interview | Yes |
+| GET | `/api/saved-filters` | List the saved filters of the current user | Yes |
+| POST | `/api/saved-filters` | Save a named set of application filters | Yes |
+| GET | `/api/saved-filters/{id}` | Show a saved filter | Yes |
+| PATCH | `/api/saved-filters/{id}` | Rename a saved filter or change its filters | Yes |
+| DELETE | `/api/saved-filters/{id}` | Delete a saved filter | Yes |
+| GET | `/api/saved-filters/{id}/applications` | List the applications that match a saved filter | Yes |
 
 The full spec is in [docs/openapi.yaml](docs/openapi.yaml), ready for Swagger UI, Postman or Insomnia.
 
@@ -192,6 +199,26 @@ Interview types are `phone`, `technical`, `onsite`, `hr` and `other`. Mark one a
 
 Paginated responses carry `data`, `links` and `meta` (`current_page`, `last_page`, `per_page`, `total`).
 
+### Saved filters
+
+A saved filter is a name plus the same filters `/api/applications` accepts: `status`, `company_id`, `search`, `applied_from` and `applied_to`. Names are unique per user, and an unknown filter key is rejected.
+
+```bash
+# Save the filter once
+curl -X POST http://localhost:8000/api/saved-filters \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Backend roles in Cairo","filters":{"status":"interview","search":"backend","applied_from":"2026-11-01"}}'
+
+# Run it whenever you want the list back
+curl "http://localhost:8000/api/saved-filters/1/applications?per_page=25" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Accept: application/json"
+```
+
+The run endpoint returns the usual paginated application list, scoped to the current user.
+
 ### Status codes
 
 | Code | When |
@@ -206,7 +233,7 @@ Paginated responses carry `data`, `links` and `meta` (`current_page`, `last_page
 ## Testing
 
 ```bash
-php artisan test          # 37 feature tests and 4 unit tests
+php artisan test          # 57 feature tests and 4 unit tests
 vendor/bin/pint --test    # code style
 ```
 
@@ -218,16 +245,16 @@ The suite runs against an in-memory SQLite database, so it needs no setup.
 app/
 ├── Enums/                  ApplicationStatus, InterviewType
 ├── Http/
-│   ├── Controllers/Api/    Auth, Company, Application, Interview
+│   ├── Controllers/Api/    Auth, Company, Application, Interview, SavedFilter
 │   ├── Requests/           one form request per write endpoint
 │   └── Resources/          API resources for every model
-└── Models/                 User, Company, Application, Interview
+└── Models/                 User, Company, Application, Interview, SavedFilter
 database/
 ├── factories/              model factories used by the tests and seeder
-├── migrations/             companies, applications, interviews
+├── migrations/             companies, applications, interviews, saved filters
 └── seeders/                demo account with a small pipeline
 routes/api.php              every endpoint
-tests/Feature/              auth, companies, applications, interviews, health
+tests/Feature/              auth, companies, applications, interviews, saved filters, health
 ```
 
 ## Roadmap
@@ -235,7 +262,8 @@ tests/Feature/              auth, companies, applications, interviews, health
 - [x] Token auth, companies, applications, interviews, validation, tests, Docker, CI
 - [x] Stats endpoint: applications per status, response rate, interview conversion
 - [x] Upcoming interviews endpoint across all applications
-- [ ] Saved filters and interview reminders
+- [x] Saved filters: save a named filter set and re-run it
+- [ ] Interview reminders
 - [x] OpenAPI specification (docs/openapi.yaml)
 
 ## License

@@ -17,6 +17,7 @@ tags:
   - name: Companies
   - name: Applications
   - name: Interviews
+  - name: SavedFilters
 
 paths:
   /:
@@ -437,6 +438,109 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /saved-filters:
+    get:
+      tags: [SavedFilters]
+      summary: List the saved filters of the current user, ordered by name
+      responses:
+        '200':
+          description: The saved filters
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/SavedFilter' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+    post:
+      tags: [SavedFilters]
+      summary: Save a named set of application filters
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SavedFilterInput' }
+      responses:
+        '201':
+          description: Saved filter created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/SavedFilter' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /saved-filters/{savedFilter}:
+    parameters:
+      - { $ref: '#/components/parameters/SavedFilterId' }
+    get:
+      tags: [SavedFilters]
+      summary: Show a saved filter
+      responses:
+        '200':
+          description: The saved filter
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/SavedFilter' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [SavedFilters]
+      summary: Rename a saved filter or replace its filters
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SavedFilterUpdate' }
+      responses:
+        '200':
+          description: The updated saved filter
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/SavedFilter' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    delete:
+      tags: [SavedFilters]
+      summary: Delete a saved filter
+      responses:
+        '204': { description: Saved filter deleted }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /saved-filters/{savedFilter}/applications:
+    parameters:
+      - { $ref: '#/components/parameters/SavedFilterId' }
+    get:
+      tags: [SavedFilters]
+      summary: List the applications that match a saved filter
+      parameters:
+        - name: per_page
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 15 }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+      responses:
+        '200':
+          description: Paginated applications matching the saved filter
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApplicationPage' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
 components:
   securitySchemes:
     bearerAuth:
@@ -457,6 +561,11 @@ components:
       schema: { type: integer }
     InterviewId:
       name: interview
+      in: path
+      required: true
+      schema: { type: integer }
+    SavedFilterId:
+      name: savedFilter
       in: path
       required: true
       schema: { type: integer }
@@ -584,6 +693,40 @@ components:
         location: { type: string, maxLength: 255, nullable: true }
         notes: { type: string, maxLength: 5000, nullable: true }
         completed: { type: boolean }
+
+    SavedFilter:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string, maxLength: 100 }
+        filters: { $ref: '#/components/schemas/SavedFilterCriteria' }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    SavedFilterCriteria:
+      type: object
+      description: The same filters /applications accepts; unknown keys are rejected
+      additionalProperties: false
+      properties:
+        status: { $ref: '#/components/schemas/ApplicationStatus' }
+        company_id: { type: integer, nullable: true, description: Must be one of the user's companies }
+        search: { type: string, maxLength: 255, nullable: true, description: Matches the role or the company name }
+        applied_from: { type: string, format: date, nullable: true }
+        applied_to: { type: string, format: date, nullable: true, description: Not before applied_from }
+
+    SavedFilterInput:
+      type: object
+      required: [name, filters]
+      properties:
+        name: { type: string, maxLength: 100, description: Unique per user }
+        filters: { $ref: '#/components/schemas/SavedFilterCriteria' }
+
+    SavedFilterUpdate:
+      type: object
+      description: Both fields are optional; send only what changes
+      properties:
+        name: { type: string, maxLength: 100, description: Unique per user }
+        filters: { $ref: '#/components/schemas/SavedFilterCriteria' }
 
     ApplicationPage:
       type: object

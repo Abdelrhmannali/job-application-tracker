@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\ApplicationStatus;
 use Database\Factories\ApplicationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -39,6 +40,38 @@ class Application extends Model
             'salary_min' => 'integer',
             'salary_max' => 'integer',
         ];
+    }
+
+    /**
+     * Apply the listing filters shared by the index endpoint and saved filters.
+     *
+     * @param  Builder<Application>  $query
+     * @param  array<string, mixed>  $filters
+     * @return Builder<Application>
+     */
+    public function scopeFilter(Builder $query, array $filters): Builder
+    {
+        return $query
+            ->when(filled($filters['status'] ?? null), function (Builder $query) use ($filters) {
+                $query->where('status', $filters['status']);
+            })
+            ->when(filled($filters['company_id'] ?? null), function (Builder $query) use ($filters) {
+                $query->where('company_id', (int) $filters['company_id']);
+            })
+            ->when(filled($filters['applied_from'] ?? null), function (Builder $query) use ($filters) {
+                $query->whereDate('applied_at', '>=', $filters['applied_from']);
+            })
+            ->when(filled($filters['applied_to'] ?? null), function (Builder $query) use ($filters) {
+                $query->whereDate('applied_at', '<=', $filters['applied_to']);
+            })
+            ->when(filled($filters['search'] ?? null), function (Builder $query) use ($filters) {
+                $term = '%'.$filters['search'].'%';
+
+                $query->where(function (Builder $query) use ($term) {
+                    $query->where('role', 'like', $term)
+                        ->orWhereHas('company', fn (Builder $company) => $company->where('name', 'like', $term));
+                });
+            });
     }
 
     /**

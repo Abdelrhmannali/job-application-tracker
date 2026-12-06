@@ -46,4 +46,12 @@ class User extends Authenticatable
     {
         return $this->hasMany(Application::class);
     }
+
+    /**
+     * @return HasMany<SavedFilter, $this>
+     */
+    public function savedFilters(): HasMany
+    {
+        return $this->hasMany(SavedFilter::class);
+    }
 }
