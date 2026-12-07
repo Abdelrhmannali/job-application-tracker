@@ -34,6 +34,7 @@ class ApplicationResource extends JsonResource
             'company' => new CompanyResource($this->whenLoaded('company')),
             'interviews' => InterviewResource::collection($this->whenLoaded('interviews')),
             'interviews_count' => $this->whenCounted('interviews'),
+            'status_history' => ApplicationStatusChangeResource::collection($this->whenLoaded('statusChanges')),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

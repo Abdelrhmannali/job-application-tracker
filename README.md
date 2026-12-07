@@ -15,9 +15,10 @@ Built with Laravel, token authentication through Sanctum, and a test suite that 
 - **Interviews** - scheduled per application with a type (phone, technical, on-site, HR, other), duration, location and a `completed` flag.
 - **Filtering and sorting** - filter applications by status or company, search across role and company name, sort by date or role, paginate with a configurable page size.
 - **Saved filters** - store a named set of application filters once, then re-run it against `/api/saved-filters/{id}/applications` instead of rebuilding the query string.
+- **Status timeline** - every application keeps a history of the statuses it has been through, written automatically on create and on each status change.
 - **Ownership** - every record is scoped to the authenticated user. Another user's records answer `404`, not `403`, so ids are not confirmed.
 - **Validation** - dedicated form requests with per-field messages, including "salary_min must not be greater than salary_max".
-- **Tests** - 57 feature tests covering auth, CRUD, validation, filtering, saved filters and cross-user isolation, plus unit tests for the status enum.
+- **Tests** - 64 feature tests covering auth, CRUD, validation, filtering, saved filters, status history and cross-user isolation, plus unit tests for the status enum.
 - **CI** - GitHub Actions runs the test suite on PHP 8.4, checks code style with Pint, and builds the Docker image.
 - **Docker** - a `Dockerfile` for the app and a `docker-compose.yml` with MySQL 8.4.
 
@@ -86,6 +87,7 @@ All endpoints are prefixed with `/api`. Authenticated endpoints expect `Authoriz
 | DELETE | `/api/applications/{id}` | Delete an application and its interviews | Yes |
 | GET | `/api/applications/{id}/interviews` | List the interviews of an application | Yes |
 | POST | `/api/applications/{id}/interviews` | Schedule an interview | Yes |
+| GET | `/api/applications/{id}/history` | Status timeline of an application, oldest first | Yes |
 | GET | `/api/interviews/upcoming` | Upcoming incomplete interviews across all applications, soonest first (optional `?days=N` window) | Yes |
 | GET | `/api/interviews/{id}` | Show an interview | Yes |
 | PATCH | `/api/interviews/{id}` | Update or complete an interview | Yes |
@@ -175,6 +177,27 @@ An application is returned as:
 }
 ```
 
+### Status timeline
+
+Each application records its own history. The first entry is written when the application is created, and one more is appended every time the status changes, so the show response carries a `status_history` array:
+
+```bash
+curl http://localhost:8000/api/applications/1/history \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Accept: application/json"
+```
+
+```json
+{
+  "data": [
+    { "id": 1, "from_status": null, "from_status_label": null, "to_status": "applied", "to_status_label": "Applied", "changed_at": "2026-11-20T09:00:00+00:00" },
+    { "id": 2, "from_status": "applied", "from_status_label": "Applied", "to_status": "screening", "to_status_label": "Screening", "changed_at": "2026-11-24T11:30:00+00:00" }
+  ]
+}
+```
+
+Editing notes or other fields does not add an entry; only a status change does.
+
 ### Scheduling an interview
 
 ```bash
@@ -233,7 +256,7 @@ The run endpoint returns the usual paginated application list, scoped to the cur
 ## Testing
 
 ```bash
-php artisan test          # 57 feature tests and 4 unit tests
+php artisan test          # 64 feature tests and 4 unit tests
 vendor/bin/pint --test    # code style
 ```
 
@@ -248,13 +271,13 @@ app/
 │   ├── Controllers/Api/    Auth, Company, Application, Interview, SavedFilter
 │   ├── Requests/           one form request per write endpoint
 │   └── Resources/          API resources for every model
-└── Models/                 User, Company, Application, Interview, SavedFilter
+└── Models/                 User, Company, Application, Interview, SavedFilter, ApplicationStatusChange
 database/
 ├── factories/              model factories used by the tests and seeder
 ├── migrations/             companies, applications, interviews, saved filters
 └── seeders/                demo account with a small pipeline
 routes/api.php              every endpoint
-tests/Feature/              auth, companies, applications, interviews, saved filters, health
+tests/Feature/              auth, companies, applications, interviews, saved filters, status history, health
 ```
 
 ## Roadmap
@@ -263,6 +286,7 @@ tests/Feature/              auth, companies, applications, interviews, saved fil
 - [x] Stats endpoint: applications per status, response rate, interview conversion
 - [x] Upcoming interviews endpoint across all applications
 - [x] Saved filters: save a named filter set and re-run it
+- [x] Application status timeline
 - [ ] Interview reminders
 - [x] OpenAPI specification (docs/openapi.yaml)
 

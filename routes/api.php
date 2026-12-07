@@ -28,6 +28,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('companies', CompanyController::class);
     Route::apiResource('applications', ApplicationController::class);
 
+    Route::get('/applications/{application}/history', [ApplicationController::class, 'history'])->whereNumber('application');
     Route::get('/applications/{application}/interviews', [InterviewController::class, 'index']);
     Route::post('/applications/{application}/interviews', [InterviewController::class, 'store']);
     Route::get('/saved-filters', [SavedFilterController::class, 'index']);

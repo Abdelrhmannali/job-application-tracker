@@ -97,4 +97,41 @@ class Application extends Model
     {
         return $this->hasMany(Interview::class);
     }
+
+    /**
+     * @return HasMany<ApplicationStatusChange, $this>
+     */
+    public function statusChanges(): HasMany
+    {
+        return $this->hasMany(ApplicationStatusChange::class);
+    }
+
+    /**
+     * Append an entry to the status timeline of this application.
+     */
+    public function recordStatusChange(?ApplicationStatus $from, ApplicationStatus $to): ApplicationStatusChange
+    {
+        return $this->statusChanges()->create([
+            'from_status' => $from,
+            'to_status' => $to,
+        ]);
+    }
+
+    /**
+     * Keep the status timeline up to date as the application moves along.
+     */
+    protected static function booted(): void
+    {
+        static::created(function (Application $application): void {
+            $application->recordStatusChange(null, $application->status);
+        });
+
+        static::updated(function (Application $application): void {
+            if (! $application->wasChanged('status')) {
+                return;
+            }
+
+            $application->recordStatusChange($application->getOriginal('status'), $application->status);
+        });
+    }
 }

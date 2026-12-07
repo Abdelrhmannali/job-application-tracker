@@ -323,6 +323,26 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /applications/{application}/history:
+    parameters:
+      - { $ref: '#/components/parameters/ApplicationId' }
+    get:
+      tags: [Applications]
+      summary: Status timeline of an application, oldest first
+      responses:
+        '200':
+          description: Every status the application has been in
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/ApplicationStatusChange' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /applications/{application}/interviews:
     parameters:
       - { $ref: '#/components/parameters/ApplicationId' }
@@ -641,6 +661,10 @@ components:
           items: { $ref: '#/components/schemas/Interview' }
           description: Present on the show response
         interviews_count: { type: integer, description: Present on list responses }
+        status_history:
+          type: array
+          items: { $ref: '#/components/schemas/ApplicationStatusChange' }
+          description: Present on the show response, oldest first
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
 
@@ -693,6 +717,20 @@ components:
         location: { type: string, maxLength: 255, nullable: true }
         notes: { type: string, maxLength: 5000, nullable: true }
         completed: { type: boolean }
+
+    ApplicationStatusChange:
+      type: object
+      properties:
+        id: { type: integer }
+        from_status:
+          type: string
+          nullable: true
+          enum: [applied, screening, interview, offer, rejected, withdrawn]
+          description: Null on the first entry
+        from_status_label: { type: string, nullable: true, example: Applied }
+        to_status: { $ref: '#/components/schemas/ApplicationStatus' }
+        to_status_label: { type: string, example: Interviewing }
+        changed_at: { type: string, format: date-time }
 
     SavedFilter:
       type: object

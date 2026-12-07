@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Application\StoreApplicationRequest;
 use App\Http\Requests\Application\UpdateApplicationRequest;
 use App\Http\Resources\ApplicationResource;
+use App\Http\Resources\ApplicationStatusChangeResource;
 use App\Models\Application;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -66,7 +67,11 @@ class ApplicationController extends Controller
     public function show(Request $request, int $application): JsonResponse
     {
         $application = $this->findApplication($request, $application)
-            ->load(['company', 'interviews' => fn ($query) => $query->orderBy('scheduled_at')]);
+            ->load([
+                'company',
+                'interviews' => fn ($query) => $query->orderBy('scheduled_at'),
+                'statusChanges' => fn ($query) => $query->orderBy('created_at')->orderBy('id'),
+            ]);
 
         return response()->json(['data' => new ApplicationResource($application)]);
     }
@@ -80,6 +85,18 @@ class ApplicationController extends Controller
         $application->update($request->validated());
 
         return response()->json(['data' => new ApplicationResource($application->load('company'))]);
+    }
+
+    /**
+     * Show the status timeline of an application, oldest first.
+     */
+    public function history(Request $request, int $application): AnonymousResourceCollection
+    {
+        $application = $this->findApplication($request, $application);
+
+        return ApplicationStatusChangeResource::collection(
+            $application->statusChanges()->orderBy('created_at')->orderBy('id')->get()
+        );
     }
 
     /**
