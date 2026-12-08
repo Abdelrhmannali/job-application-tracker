@@ -16,9 +16,10 @@ Built with Laravel, token authentication through Sanctum, and a test suite that 
 - **Filtering and sorting** - filter applications by status or company, search across role and company name, sort by date or role, paginate with a configurable page size.
 - **Saved filters** - store a named set of application filters once, then re-run it against `/api/saved-filters/{id}/applications` instead of rebuilding the query string.
 - **Status timeline** - every application keeps a history of the statuses it has been through, written automatically on create and on each status change.
+- **Interview reminders** - an `interviews:remind` command emails the owner about interviews coming up, once per interview, so a date does not slip past unnoticed.
 - **Ownership** - every record is scoped to the authenticated user. Another user's records answer `404`, not `403`, so ids are not confirmed.
 - **Validation** - dedicated form requests with per-field messages, including "salary_min must not be greater than salary_max".
-- **Tests** - 64 feature tests covering auth, CRUD, validation, filtering, saved filters, status history and cross-user isolation, plus unit tests for the status enum.
+- **Tests** - 71 feature tests covering auth, CRUD, validation, filtering, saved filters, status history, reminders and cross-user isolation, plus unit tests for the status enum.
 - **CI** - GitHub Actions runs the test suite on PHP 8.4, checks code style with Pint, and builds the Docker image.
 - **Docker** - a `Dockerfile` for the app and a `docker-compose.yml` with MySQL 8.4.
 
@@ -253,10 +254,27 @@ The run endpoint returns the usual paginated application list, scoped to the cur
 | 404 | Record not found, or owned by another user |
 | 422 | Validation failed, with an `errors` object per field |
 
+## Interview reminders
+
+`interviews:remind` looks for interviews in the next 24 hours that are not completed and have not been reminded about yet, emails the owner of the application, and marks the interview as reminded so the same one is never sent twice.
+
+```bash
+php artisan interviews:remind              # next 24 hours
+php artisan interviews:remind --hours=72   # a wider window
+```
+
+The scheduler runs it every day at 08:00 app time (UTC by default), so `php artisan schedule:work` in development or the cron entry in production is enough to keep it going:
+
+```bash
+php artisan schedule:work
+```
+
+Reminders go out on the `mail` channel, so set `MAIL_MAILER` and the mail settings in `.env` for real delivery. With the default `log` driver they are written to `storage/logs/laravel.log`.
+
 ## Testing
 
 ```bash
-php artisan test          # 64 feature tests and 4 unit tests
+php artisan test          # 71 feature tests and 4 unit tests
 vendor/bin/pint --test    # code style
 ```
 
@@ -266,18 +284,21 @@ The suite runs against an in-memory SQLite database, so it needs no setup.
 
 ```
 app/
+├── Console/Commands/       SendInterviewReminders
 ├── Enums/                  ApplicationStatus, InterviewType
 ├── Http/
 │   ├── Controllers/Api/    Auth, Company, Application, Interview, SavedFilter
 │   ├── Requests/           one form request per write endpoint
 │   └── Resources/          API resources for every model
-└── Models/                 User, Company, Application, Interview, SavedFilter, ApplicationStatusChange
+├── Models/                 User, Company, Application, Interview, SavedFilter, ApplicationStatusChange
+└── Notifications/          InterviewReminder (mail)
 database/
 ├── factories/              model factories used by the tests and seeder
-├── migrations/             companies, applications, interviews, saved filters
+├── migrations/             companies, applications, interviews, saved filters, status changes
 └── seeders/                demo account with a small pipeline
 routes/api.php              every endpoint
-tests/Feature/              auth, companies, applications, interviews, saved filters, status history, health
+routes/console.php          the daily reminder schedule
+tests/Feature/              auth, companies, applications, interviews, saved filters, status history, reminders, health
 ```
 
 ## Roadmap
@@ -287,7 +308,7 @@ tests/Feature/              auth, companies, applications, interviews, saved fil
 - [x] Upcoming interviews endpoint across all applications
 - [x] Saved filters: save a named filter set and re-run it
 - [x] Application status timeline
-- [ ] Interview reminders
+- [x] Interview reminders: a scheduled command emails the owner about upcoming interviews
 - [x] OpenAPI specification (docs/openapi.yaml)
 
 ## License

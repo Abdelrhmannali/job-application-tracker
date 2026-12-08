@@ -32,6 +32,7 @@ class Interview extends Model
             'scheduled_at' => 'datetime',
             'duration_minutes' => 'integer',
             'completed' => 'boolean',
+            'reminded_at' => 'datetime',
         ];
     }
 
