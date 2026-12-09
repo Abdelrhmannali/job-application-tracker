@@ -13,6 +13,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ApplicationController extends Controller
 {
@@ -33,19 +34,78 @@ class ApplicationController extends Controller
         $applications = $request->user()->applications()
             ->with('company')
             ->withCount('interviews')
-            ->filter([
-                'status' => $request->input('status'),
-                'company_id' => $request->input('company_id'),
-                'applied_from' => $request->input('applied_from'),
-                'applied_to' => $request->input('applied_to'),
-                'search' => $request->input('search'),
-            ])
+            ->filter($this->filtersFrom($request))
             ->orderBy($sort, $direction)
             ->orderByDesc('id')
             ->paginate(min(max($request->integer('per_page', 15), 1), 100))
             ->withQueryString();
 
         return ApplicationResource::collection($applications);
+    }
+
+    /**
+     * Download the applications that match the current filters as a CSV file.
+     */
+    public function export(Request $request): StreamedResponse
+    {
+        $applications = $request->user()->applications()
+            ->with('company')
+            ->withCount('interviews')
+            ->filter($this->filtersFrom($request))
+            ->orderByDesc('applied_at')
+            ->orderByDesc('id');
+
+        $filename = 'applications-'.now()->format('Y-m-d').'.csv';
+
+        return response()->streamDownload(function () use ($applications): void {
+            $handle = fopen('php://output', 'w');
+
+            if ($handle === false) {
+                return;
+            }
+
+            fputcsv($handle, [
+                'ID', 'Company', 'Role', 'Status', 'Status label', 'Source', 'Job URL',
+                'Location', 'Salary min', 'Salary max', 'Currency', 'Applied at',
+                'Interviews', 'Notes', 'Created at',
+            ]);
+
+            $applications->chunk(200, function ($chunk) use ($handle): void {
+                foreach ($chunk as $application) {
+                    fputcsv($handle, [
+                        $application->id,
+                        $this->csvCell($application->company?->name),
+                        $this->csvCell($application->role),
+                        $application->status->value,
+                        $this->csvCell($application->status->label()),
+                        $this->csvCell($application->source),
+                        $this->csvCell($application->job_url),
+                        $this->csvCell($application->location),
+                        $application->salary_min,
+                        $application->salary_max,
+                        $this->csvCell($application->currency),
+                        $application->applied_at?->toDateString(),
+                        $application->interviews_count,
+                        $this->csvCell($application->notes),
+                        $application->created_at?->toIso8601String(),
+                    ]);
+                }
+            });
+
+            fclose($handle);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /**
+     * Keep spreadsheet software from running a cell as a formula.
+     */
+    private function csvCell(?string $value): ?string
+    {
+        if ($value === null || $value === '') {
+            return $value;
+        }
+
+        return preg_match('/^[=+\-@\t\r]/', $value) === 1 ? "'".$value : $value;
     }
 
     /**
@@ -107,6 +167,20 @@ class ApplicationController extends Controller
         $this->findApplication($request, $application)->delete();
 
         return response()->noContent();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function filtersFrom(Request $request): array
+    {
+        return [
+            'status' => $request->input('status'),
+            'company_id' => $request->input('company_id'),
+            'applied_from' => $request->input('applied_from'),
+            'applied_to' => $request->input('applied_to'),
+            'search' => $request->input('search'),
+        ];
     }
 
     private function findApplication(Request $request, int $id): Application

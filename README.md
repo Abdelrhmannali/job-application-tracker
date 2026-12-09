@@ -17,9 +17,10 @@ Built with Laravel, token authentication through Sanctum, and a test suite that 
 - **Saved filters** - store a named set of application filters once, then re-run it against `/api/saved-filters/{id}/applications` instead of rebuilding the query string.
 - **Status timeline** - every application keeps a history of the statuses it has been through, written automatically on create and on each status change.
 - **Interview reminders** - an `interviews:remind` command emails the owner about interviews coming up, once per interview, so a date does not slip past unnoticed.
+- **CSV export** - `GET /api/applications/export` streams the same filtered list as a CSV file, with formula-looking cells neutralised so a spreadsheet cannot be tricked into running them.
 - **Ownership** - every record is scoped to the authenticated user. Another user's records answer `404`, not `403`, so ids are not confirmed.
 - **Validation** - dedicated form requests with per-field messages, including "salary_min must not be greater than salary_max".
-- **Tests** - 71 feature tests covering auth, CRUD, validation, filtering, saved filters, status history, reminders and cross-user isolation, plus unit tests for the status enum.
+- **Tests** - 76 feature tests covering auth, CRUD, validation, filtering, saved filters, status history, reminders and cross-user isolation, plus unit tests for the status enum.
 - **CI** - GitHub Actions runs the test suite on PHP 8.4, checks code style with Pint, and builds the Docker image.
 - **Docker** - a `Dockerfile` for the app and a `docker-compose.yml` with MySQL 8.4.
 
@@ -88,6 +89,7 @@ All endpoints are prefixed with `/api`. Authenticated endpoints expect `Authoriz
 | DELETE | `/api/applications/{id}` | Delete an application and its interviews | Yes |
 | GET | `/api/applications/{id}/interviews` | List the interviews of an application | Yes |
 | POST | `/api/applications/{id}/interviews` | Schedule an interview | Yes |
+| GET | `/api/applications/export` | Download the filtered applications as a CSV file | Yes |
 | GET | `/api/applications/{id}/history` | Status timeline of an application, oldest first | Yes |
 | GET | `/api/interviews/upcoming` | Upcoming incomplete interviews across all applications, soonest first (optional `?days=N` window) | Yes |
 | GET | `/api/interviews/{id}` | Show an interview | Yes |
@@ -177,6 +179,17 @@ An application is returned as:
   }
 }
 ```
+
+### Exporting to CSV
+
+The export takes the same query parameters as the list, so whatever you have narrowed down is what you get:
+
+```bash
+curl -OJ "http://localhost:8000/api/applications/export?status=interview" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+The file is named `applications-YYYY-MM-DD.csv` and holds one row per application: company, role, status, source, job URL, location, salary range, applied date, interview count, notes and timestamps. Cells that start with `=`, `+`, `-` or `@` are prefixed with an apostrophe so spreadsheet software treats them as text rather than a formula.
 
 ### Status timeline
 
@@ -274,7 +287,7 @@ Reminders go out on the `mail` channel, so set `MAIL_MAILER` and the mail settin
 ## Testing
 
 ```bash
-php artisan test          # 71 feature tests and 4 unit tests
+php artisan test          # 76 feature tests and 4 unit tests
 vendor/bin/pint --test    # code style
 ```
 
@@ -309,6 +322,7 @@ tests/Feature/              auth, companies, applications, interviews, saved fil
 - [x] Saved filters: save a named filter set and re-run it
 - [x] Application status timeline
 - [x] Interview reminders: a scheduled command emails the owner about upcoming interviews
+- [x] CSV export of the filtered application list
 - [x] OpenAPI specification (docs/openapi.yaml)
 
 ## License

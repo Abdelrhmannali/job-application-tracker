@@ -26,6 +26,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/stats', StatsController::class);
 
     Route::apiResource('companies', CompanyController::class);
+    Route::get('/applications/export', [ApplicationController::class, 'export']);
     Route::apiResource('applications', ApplicationController::class);
 
     Route::get('/applications/{application}/history', [ApplicationController::class, 'history'])->whereNumber('application');

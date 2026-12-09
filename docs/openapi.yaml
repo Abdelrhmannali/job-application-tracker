@@ -274,6 +274,42 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '422': { $ref: '#/components/responses/ValidationError' }
 
+  /applications/export:
+    get:
+      tags: [Applications]
+      summary: Download the filtered applications as a CSV file
+      parameters:
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/ApplicationStatus' }
+        - name: company_id
+          in: query
+          schema: { type: integer }
+        - name: applied_from
+          in: query
+          schema: { type: string, format: date }
+        - name: applied_to
+          in: query
+          schema: { type: string, format: date }
+        - name: search
+          in: query
+          description: Matches the role or the company name
+          schema: { type: string }
+      responses:
+        '200':
+          description: >-
+            The matching applications as a CSV attachment named
+            applications-YYYY-MM-DD.csv. Cells starting with =, +, - or @ are
+            prefixed with an apostrophe so spreadsheets treat them as text.
+          headers:
+            Content-Disposition:
+              schema: { type: string }
+              example: attachment; filename=applications-2026-12-09.csv
+          content:
+            text/csv:
+              schema: { type: string }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+
   /applications/{application}:
     parameters:
       - { $ref: '#/components/parameters/ApplicationId' }
