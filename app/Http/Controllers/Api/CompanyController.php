@@ -46,19 +46,20 @@ class CompanyController extends Controller
     /**
      * Show a company.
      */
-    public function show(Request $request, int $company): JsonResponse
+    public function show(Company $company): JsonResponse
     {
-        $company = $this->findCompany($request, $company)->loadCount('applications');
+        $this->authorize('view', $company);
 
-        return response()->json(['data' => new CompanyResource($company)]);
+        return response()->json(['data' => new CompanyResource($company->loadCount('applications'))]);
     }
 
     /**
      * Update a company.
      */
-    public function update(UpdateCompanyRequest $request, int $company): JsonResponse
+    public function update(UpdateCompanyRequest $request, Company $company): JsonResponse
     {
-        $company = $this->findCompany($request, $company);
+        $this->authorize('update', $company);
+
         $company->update($request->validated());
 
         return response()->json(['data' => new CompanyResource($company)]);
@@ -67,16 +68,13 @@ class CompanyController extends Controller
     /**
      * Delete a company together with its applications.
      */
-    public function destroy(Request $request, int $company): Response
+    public function destroy(Company $company): Response
     {
-        $this->findCompany($request, $company)->delete();
+        $this->authorize('delete', $company);
+
+        $company->delete();
 
         return response()->noContent();
-    }
-
-    private function findCompany(Request $request, int $id): Company
-    {
-        return $request->user()->companies()->findOrFail($id);
     }
 
     private function perPage(Request $request): int

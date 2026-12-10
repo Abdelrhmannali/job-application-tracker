@@ -124,14 +124,15 @@ class ApplicationController extends Controller
     /**
      * Show an application with its interviews.
      */
-    public function show(Request $request, int $application): JsonResponse
+    public function show(Application $application): JsonResponse
     {
-        $application = $this->findApplication($request, $application)
-            ->load([
-                'company',
-                'interviews' => fn ($query) => $query->orderBy('scheduled_at'),
-                'statusChanges' => fn ($query) => $query->orderBy('created_at')->orderBy('id'),
-            ]);
+        $this->authorize('view', $application);
+
+        $application->load([
+            'company',
+            'interviews' => fn ($query) => $query->orderBy('scheduled_at'),
+            'statusChanges' => fn ($query) => $query->orderBy('created_at')->orderBy('id'),
+        ]);
 
         return response()->json(['data' => new ApplicationResource($application)]);
     }
@@ -139,9 +140,10 @@ class ApplicationController extends Controller
     /**
      * Update an application.
      */
-    public function update(UpdateApplicationRequest $request, int $application): JsonResponse
+    public function update(UpdateApplicationRequest $request, Application $application): JsonResponse
     {
-        $application = $this->findApplication($request, $application);
+        $this->authorize('update', $application);
+
         $application->update($request->validated());
 
         return response()->json(['data' => new ApplicationResource($application->load('company'))]);
@@ -150,9 +152,9 @@ class ApplicationController extends Controller
     /**
      * Show the status timeline of an application, oldest first.
      */
-    public function history(Request $request, int $application): AnonymousResourceCollection
+    public function history(Application $application): AnonymousResourceCollection
     {
-        $application = $this->findApplication($request, $application);
+        $this->authorize('view', $application);
 
         return ApplicationStatusChangeResource::collection(
             $application->statusChanges()->orderBy('created_at')->orderBy('id')->get()
@@ -162,9 +164,11 @@ class ApplicationController extends Controller
     /**
      * Delete an application together with its interviews.
      */
-    public function destroy(Request $request, int $application): Response
+    public function destroy(Application $application): Response
     {
-        $this->findApplication($request, $application)->delete();
+        $this->authorize('delete', $application);
+
+        $application->delete();
 
         return response()->noContent();
     }
@@ -181,10 +185,5 @@ class ApplicationController extends Controller
             'applied_to' => $request->input('applied_to'),
             'search' => $request->input('search'),
         ];
-    }
-
-    private function findApplication(Request $request, int $id): Application
-    {
-        return $request->user()->applications()->findOrFail($id);
     }
 }

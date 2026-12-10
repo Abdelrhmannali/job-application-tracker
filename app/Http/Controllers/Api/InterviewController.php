@@ -19,9 +19,9 @@ class InterviewController extends Controller
     /**
      * List the interviews scheduled for an application.
      */
-    public function index(Request $request, int $application): AnonymousResourceCollection
+    public function index(Application $application): AnonymousResourceCollection
     {
-        $application = $this->findApplication($request, $application);
+        $this->authorize('view', $application);
 
         return InterviewResource::collection(
             $application->interviews()->orderBy('scheduled_at')->get()
@@ -53,9 +53,9 @@ class InterviewController extends Controller
     /**
      * Schedule an interview for an application.
      */
-    public function store(StoreInterviewRequest $request, int $application): JsonResponse
+    public function store(StoreInterviewRequest $request, Application $application): JsonResponse
     {
-        $application = $this->findApplication($request, $application);
+        $this->authorize('update', $application);
 
         $attributes = $request->validated();
         $attributes['type'] ??= InterviewType::Technical;
@@ -69,17 +69,20 @@ class InterviewController extends Controller
     /**
      * Show an interview.
      */
-    public function show(Request $request, int $interview): JsonResponse
+    public function show(Interview $interview): JsonResponse
     {
-        return response()->json(['data' => new InterviewResource($this->findInterview($request, $interview))]);
+        $this->authorize('view', $interview);
+
+        return response()->json(['data' => new InterviewResource($interview)]);
     }
 
     /**
      * Update an interview.
      */
-    public function update(UpdateInterviewRequest $request, int $interview): JsonResponse
+    public function update(UpdateInterviewRequest $request, Interview $interview): JsonResponse
     {
-        $interview = $this->findInterview($request, $interview);
+        $this->authorize('update', $interview);
+
         $interview->update($request->validated());
 
         return response()->json(['data' => new InterviewResource($interview)]);
@@ -88,22 +91,12 @@ class InterviewController extends Controller
     /**
      * Delete an interview.
      */
-    public function destroy(Request $request, int $interview): Response
+    public function destroy(Interview $interview): Response
     {
-        $this->findInterview($request, $interview)->delete();
+        $this->authorize('delete', $interview);
+
+        $interview->delete();
 
         return response()->noContent();
-    }
-
-    private function findApplication(Request $request, int $id): Application
-    {
-        return $request->user()->applications()->findOrFail($id);
-    }
-
-    private function findInterview(Request $request, int $id): Interview
-    {
-        return Interview::query()
-            ->whereHas('application', fn ($query) => $query->where('user_id', $request->user()->id))
-            ->findOrFail($id);
     }
 }

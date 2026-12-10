@@ -38,17 +38,20 @@ class SavedFilterController extends Controller
     /**
      * Show a saved filter.
      */
-    public function show(Request $request, int $savedFilter): JsonResponse
+    public function show(SavedFilter $savedFilter): JsonResponse
     {
-        return response()->json(['data' => new SavedFilterResource($this->findSavedFilter($request, $savedFilter))]);
+        $this->authorize('view', $savedFilter);
+
+        return response()->json(['data' => new SavedFilterResource($savedFilter)]);
     }
 
     /**
      * Rename a saved filter or change the filters it holds.
      */
-    public function update(UpdateSavedFilterRequest $request, int $savedFilter): JsonResponse
+    public function update(UpdateSavedFilterRequest $request, SavedFilter $savedFilter): JsonResponse
     {
-        $savedFilter = $this->findSavedFilter($request, $savedFilter);
+        $this->authorize('update', $savedFilter);
+
         $savedFilter->update($request->validated());
 
         return response()->json(['data' => new SavedFilterResource($savedFilter)]);
@@ -57,9 +60,11 @@ class SavedFilterController extends Controller
     /**
      * Delete a saved filter.
      */
-    public function destroy(Request $request, int $savedFilter): Response
+    public function destroy(SavedFilter $savedFilter): Response
     {
-        $this->findSavedFilter($request, $savedFilter)->delete();
+        $this->authorize('delete', $savedFilter);
+
+        $savedFilter->delete();
 
         return response()->noContent();
     }
@@ -67,9 +72,9 @@ class SavedFilterController extends Controller
     /**
      * List the applications that match a saved filter.
      */
-    public function applications(Request $request, int $savedFilter): AnonymousResourceCollection
+    public function applications(Request $request, SavedFilter $savedFilter): AnonymousResourceCollection
     {
-        $savedFilter = $this->findSavedFilter($request, $savedFilter);
+        $this->authorize('view', $savedFilter);
 
         $applications = $request->user()->applications()
             ->with('company')
@@ -81,10 +86,5 @@ class SavedFilterController extends Controller
             ->withQueryString();
 
         return ApplicationResource::collection($applications);
-    }
-
-    private function findSavedFilter(Request $request, int $id): SavedFilter
-    {
-        return $request->user()->savedFilters()->findOrFail($id);
     }
 }

@@ -18,9 +18,9 @@ Built with Laravel, token authentication through Sanctum, and a test suite that 
 - **Status timeline** - every application keeps a history of the statuses it has been through, written automatically on create and on each status change.
 - **Interview reminders** - an `interviews:remind` command emails the owner about interviews coming up, once per interview, so a date does not slip past unnoticed.
 - **CSV export** - `GET /api/applications/export` streams the same filtered list as a CSV file, with formula-looking cells neutralised so a spreadsheet cannot be tricked into running them.
-- **Ownership** - every record is scoped to the authenticated user. Another user's records answer `404`, not `403`, so ids are not confirmed.
+- **Ownership** - one policy per model (`ApplicationPolicy`, `CompanyPolicy`, `InterviewPolicy`, `SavedFilterPolicy`) decides who may view, update or delete a record, and controllers ask the policy rather than filtering queries by hand. A refusal is rendered as `404`, not `403`, so ids are never confirmed.
 - **Validation** - dedicated form requests with per-field messages, including "salary_min must not be greater than salary_max".
-- **Tests** - 76 feature tests covering auth, CRUD, validation, filtering, saved filters, status history, reminders and cross-user isolation, plus unit tests for the status enum.
+- **Tests** - 80 feature tests covering auth, CRUD, validation, filtering, saved filters, status history, reminders and cross-user isolation, plus unit tests for the status enum.
 - **CI** - GitHub Actions runs the test suite on PHP 8.4, checks code style with Pint, and builds the Docker image.
 - **Docker** - a `Dockerfile` for the app and a `docker-compose.yml` with MySQL 8.4.
 
@@ -264,7 +264,7 @@ The run endpoint returns the usual paginated application list, scoped to the cur
 | 201 | Resource created |
 | 204 | Deleted, or logged out |
 | 401 | Missing or revoked token |
-| 404 | Record not found, or owned by another user |
+| 404 | Record not found, or owned by another user (a policy refusal is reported the same way) |
 | 422 | Validation failed, with an `errors` object per field |
 
 ## Interview reminders
@@ -287,7 +287,7 @@ Reminders go out on the `mail` channel, so set `MAIL_MAILER` and the mail settin
 ## Testing
 
 ```bash
-php artisan test          # 76 feature tests and 4 unit tests
+php artisan test          # 80 feature tests and 4 unit tests
 vendor/bin/pint --test    # code style
 ```
 
@@ -304,6 +304,7 @@ app/
 │   ├── Requests/           one form request per write endpoint
 │   └── Resources/          API resources for every model
 ├── Models/                 User, Company, Application, Interview, SavedFilter, ApplicationStatusChange
+├── Policies/               one per owned model
 └── Notifications/          InterviewReminder (mail)
 database/
 ├── factories/              model factories used by the tests and seeder
@@ -311,7 +312,7 @@ database/
 └── seeders/                demo account with a small pipeline
 routes/api.php              every endpoint
 routes/console.php          the daily reminder schedule
-tests/Feature/              auth, companies, applications, interviews, saved filters, status history, reminders, health
+tests/Feature/              auth, companies, applications, interviews, saved filters, status history, reminders, authorization, health
 ```
 
 ## Roadmap
@@ -323,6 +324,7 @@ tests/Feature/              auth, companies, applications, interviews, saved fil
 - [x] Application status timeline
 - [x] Interview reminders: a scheduled command emails the owner about upcoming interviews
 - [x] CSV export of the filtered application list
+- [x] Authorization policies for every owned model
 - [x] OpenAPI specification (docs/openapi.yaml)
 
 ## License
