@@ -66,7 +66,7 @@ class CompanyController extends Controller
     }
 
     /**
-     * Delete a company together with its applications.
+     * Soft delete a company together with its applications.
      */
     public function destroy(Company $company): Response
     {
@@ -75,6 +75,18 @@ class CompanyController extends Controller
         $company->delete();
 
         return response()->noContent();
+    }
+
+    /**
+     * Restore a soft-deleted company together with its applications.
+     */
+    public function restore(Company $company): JsonResponse
+    {
+        $this->authorize('restore', $company);
+
+        $company->restore();
+
+        return response()->json(['data' => new CompanyResource($company->loadCount('applications'))]);
     }
 
     private function perPage(Request $request): int

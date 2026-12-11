@@ -21,4 +21,9 @@ class CompanyPolicy
     {
         return $this->view($user, $company);
     }
+
+    public function restore(User $user, Company $company): bool
+    {
+        return $this->view($user, $company);
+    }
 }

@@ -162,7 +162,7 @@ class ApplicationController extends Controller
     }
 
     /**
-     * Delete an application together with its interviews.
+     * Soft delete an application together with its interviews.
      */
     public function destroy(Application $application): Response
     {
@@ -171,6 +171,18 @@ class ApplicationController extends Controller
         $application->delete();
 
         return response()->noContent();
+    }
+
+    /**
+     * Restore a soft-deleted application together with its interviews.
+     */
+    public function restore(Application $application): JsonResponse
+    {
+        $this->authorize('restore', $application);
+
+        $application->restore();
+
+        return response()->json(['data' => new ApplicationResource($application->load('company'))]);
     }
 
     /**

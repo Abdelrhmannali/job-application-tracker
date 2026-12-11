@@ -21,4 +21,9 @@ class ApplicationPolicy
     {
         return $this->view($user, $application);
     }
+
+    public function restore(User $user, Application $application): bool
+    {
+        return $this->view($user, $application);
+    }
 }

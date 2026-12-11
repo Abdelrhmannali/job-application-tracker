@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
     'company_id',
@@ -28,6 +29,8 @@ class Application extends Model
 {
     /** @use HasFactory<ApplicationFactory> */
     use HasFactory;
+
+    use SoftDeletes;
 
     /**
      * @return array<string, string>
@@ -132,6 +135,18 @@ class Application extends Model
             }
 
             $application->recordStatusChange($application->getOriginal('status'), $application->status);
+        });
+
+        static::deleted(function (Application $application): void {
+            if ($application->isForceDeleting()) {
+                return;
+            }
+
+            $application->interviews()->delete();
+        });
+
+        static::restored(function (Application $application): void {
+            $application->interviews()->withTrashed()->restore();
         });
     }
 }

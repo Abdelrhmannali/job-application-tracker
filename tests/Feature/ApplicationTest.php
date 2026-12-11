@@ -195,7 +195,7 @@ class ApplicationTest extends TestCase
 
         $this->deleteJson("/api/applications/{$application->id}")->assertNoContent();
 
-        $this->assertDatabaseMissing('applications', ['id' => $application->id]);
+        $this->assertSoftDeleted('applications', ['id' => $application->id]);
     }
 
     public function test_a_user_cannot_access_another_users_application(): void

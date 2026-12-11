@@ -114,7 +114,7 @@ class CompanyTest extends TestCase
 
         $this->deleteJson("/api/companies/{$company->id}")->assertNoContent();
 
-        $this->assertDatabaseMissing('companies', ['id' => $company->id]);
-        $this->assertDatabaseMissing('applications', ['id' => $application->id]);
+        $this->assertSoftDeleted('companies', ['id' => $company->id]);
+        $this->assertSoftDeleted('applications', ['id' => $application->id]);
     }
 }

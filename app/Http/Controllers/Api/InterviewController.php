@@ -89,7 +89,7 @@ class InterviewController extends Controller
     }
 
     /**
-     * Delete an interview.
+     * Soft delete an interview.
      */
     public function destroy(Interview $interview): Response
     {

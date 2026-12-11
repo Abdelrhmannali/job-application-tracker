@@ -18,9 +18,10 @@ Built with Laravel, token authentication through Sanctum, and a test suite that 
 - **Status timeline** - every application keeps a history of the statuses it has been through, written automatically on create and on each status change.
 - **Interview reminders** - an `interviews:remind` command emails the owner about interviews coming up, once per interview, so a date does not slip past unnoticed.
 - **CSV export** - `GET /api/applications/export` streams the same filtered list as a CSV file, with formula-looking cells neutralised so a spreadsheet cannot be tricked into running them.
-- **Ownership** - one policy per model (`ApplicationPolicy`, `CompanyPolicy`, `InterviewPolicy`, `SavedFilterPolicy`) decides who may view, update or delete a record, and controllers ask the policy rather than filtering queries by hand. A refusal is rendered as `404`, not `403`, so ids are never confirmed.
+- **Soft deletes** - deleting a company, application or interview keeps the row and hides it from every listing, lookup and export. Deleting a company or application takes its children with it, and `POST .../restore` brings the whole branch back.
+- **Ownership** - one policy per model (`ApplicationPolicy`, `CompanyPolicy`, `InterviewPolicy`, `SavedFilterPolicy`) decides who may view, update, delete or restore a record, and controllers ask the policy rather than filtering queries by hand. A refusal is rendered as `404`, not `403`, so ids are never confirmed.
 - **Validation** - dedicated form requests with per-field messages, including "salary_min must not be greater than salary_max".
-- **Tests** - 80 feature tests covering auth, CRUD, validation, filtering, saved filters, status history, reminders and cross-user isolation, plus unit tests for the status enum.
+- **Tests** - 86 feature tests covering auth, CRUD, validation, filtering, saved filters, status history, reminders, soft deletes and cross-user isolation, plus unit tests for the status enum.
 - **CI** - GitHub Actions runs the test suite on PHP 8.4, checks code style with Pint, and builds the Docker image.
 - **Docker** - a `Dockerfile` for the app and a `docker-compose.yml` with MySQL 8.4.
 
@@ -81,12 +82,14 @@ All endpoints are prefixed with `/api`. Authenticated endpoints expect `Authoriz
 | POST | `/api/companies` | Create a company | Yes |
 | GET | `/api/companies/{id}` | Show a company | Yes |
 | PATCH | `/api/companies/{id}` | Update a company | Yes |
-| DELETE | `/api/companies/{id}` | Delete a company and its applications | Yes |
+| DELETE | `/api/companies/{id}` | Soft delete a company with its applications | Yes |
+| POST | `/api/companies/{id}/restore` | Restore a soft-deleted company with its applications | Yes |
 | GET | `/api/applications` | List applications (filter by status, company or `applied_from`/`applied_to` dates; search, sort, paginate) | Yes |
 | POST | `/api/applications` | Track a new application | Yes |
 | GET | `/api/applications/{id}` | Show an application with its interviews | Yes |
 | PATCH | `/api/applications/{id}` | Update an application | Yes |
-| DELETE | `/api/applications/{id}` | Delete an application and its interviews | Yes |
+| DELETE | `/api/applications/{id}` | Soft delete an application with its interviews | Yes |
+| POST | `/api/applications/{id}/restore` | Restore a soft-deleted application with its interviews | Yes |
 | GET | `/api/applications/{id}/interviews` | List the interviews of an application | Yes |
 | POST | `/api/applications/{id}/interviews` | Schedule an interview | Yes |
 | GET | `/api/applications/export` | Download the filtered applications as a CSV file | Yes |
@@ -94,7 +97,7 @@ All endpoints are prefixed with `/api`. Authenticated endpoints expect `Authoriz
 | GET | `/api/interviews/upcoming` | Upcoming incomplete interviews across all applications, soonest first (optional `?days=N` window) | Yes |
 | GET | `/api/interviews/{id}` | Show an interview | Yes |
 | PATCH | `/api/interviews/{id}` | Update or complete an interview | Yes |
-| DELETE | `/api/interviews/{id}` | Delete an interview | Yes |
+| DELETE | `/api/interviews/{id}` | Soft delete an interview | Yes |
 | GET | `/api/saved-filters` | List the saved filters of the current user | Yes |
 | POST | `/api/saved-filters` | Save a named set of application filters | Yes |
 | GET | `/api/saved-filters/{id}` | Show a saved filter | Yes |

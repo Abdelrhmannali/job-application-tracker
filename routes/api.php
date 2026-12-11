@@ -25,8 +25,10 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/stats', StatsController::class);
 
+    Route::post('/companies/{company}/restore', [CompanyController::class, 'restore'])->whereNumber('company')->withTrashed();
     Route::apiResource('companies', CompanyController::class);
     Route::get('/applications/export', [ApplicationController::class, 'export']);
+    Route::post('/applications/{application}/restore', [ApplicationController::class, 'restore'])->whereNumber('application')->withTrashed();
     Route::apiResource('applications', ApplicationController::class);
 
     Route::get('/applications/{application}/history', [ApplicationController::class, 'history'])->whereNumber('application');

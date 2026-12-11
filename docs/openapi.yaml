@@ -206,9 +206,27 @@ paths:
         '422': { $ref: '#/components/responses/ValidationError' }
     delete:
       tags: [Companies]
-      summary: Delete a company and its applications
+      summary: Soft delete a company with its applications
       responses:
-        '204': { description: Company deleted }
+        '204': { description: Company soft deleted }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /companies/{company}/restore:
+    parameters:
+      - { $ref: '#/components/parameters/CompanyId' }
+    post:
+      tags: [Companies]
+      summary: Restore a soft-deleted company with its applications
+      responses:
+        '200':
+          description: Company restored
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Company' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '404': { $ref: '#/components/responses/NotFound' }
 
@@ -353,9 +371,27 @@ paths:
         '422': { $ref: '#/components/responses/ValidationError' }
     delete:
       tags: [Applications]
-      summary: Delete an application and its interviews
+      summary: Soft delete an application with its interviews
       responses:
-        '204': { description: Application deleted }
+        '204': { description: Application soft deleted }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /applications/{application}/restore:
+    parameters:
+      - { $ref: '#/components/parameters/ApplicationId' }
+    post:
+      tags: [Applications]
+      summary: Restore a soft-deleted application with its interviews
+      responses:
+        '200':
+          description: Application restored
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Application' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '404': { $ref: '#/components/responses/NotFound' }
 
@@ -488,9 +524,9 @@ paths:
         '422': { $ref: '#/components/responses/ValidationError' }
     delete:
       tags: [Interviews]
-      summary: Delete an interview
+      summary: Soft delete an interview
       responses:
-        '204': { description: Interview deleted }
+        '204': { description: Interview soft deleted }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '404': { $ref: '#/components/responses/NotFound' }
 

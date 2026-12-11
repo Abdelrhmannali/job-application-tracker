@@ -110,7 +110,7 @@ class InterviewTest extends TestCase
 
         $this->deleteJson("/api/interviews/{$interview->id}")->assertNoContent();
 
-        $this->assertDatabaseMissing('interviews', ['id' => $interview->id]);
+        $this->assertSoftDeleted('interviews', ['id' => $interview->id]);
     }
 
     public function test_a_user_cannot_schedule_an_interview_on_another_users_application(): void
