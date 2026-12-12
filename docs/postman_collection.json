@@ -1,0 +1,518 @@
+{
+    "info": {
+        "name": "Job Application Tracker API",
+        "description": "REST API for tracking job applications, companies, interviews and saved filters. Import the collection, set the base_url variable (default http://localhost:8000), then run Register or Login - the response token is stored in the token variable and used by every other request.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "auth": {
+        "type": "bearer",
+        "bearer": [
+            { "key": "token", "value": "{{token}}", "type": "string" }
+        ]
+    },
+    "variable": [
+        { "key": "base_url", "value": "http://localhost:8000" },
+        { "key": "token", "value": "" }
+    ],
+    "item": [
+        {
+            "name": "Health",
+            "item": [
+                {
+                    "name": "API status",
+                    "request": {
+                        "auth": { "type": "noauth" },
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{base_url}}/api/",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", ""]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Auth",
+            "item": [
+                {
+                    "name": "Register",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const body = pm.response.json();",
+                                    "if (body.data && body.data.token) {",
+                                    "    pm.collectionVariables.set('token', body.data.token);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "auth": { "type": "noauth" },
+                        "method": "POST",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Jane Doe\",\n    \"email\": \"jane@example.com\",\n    \"password\": \"password\",\n    \"password_confirmation\": \"password\",\n    \"device_name\": \"postman\"\n}",
+                            "options": { "raw": { "language": "json" } }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/register",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "register"]
+                        }
+                    }
+                },
+                {
+                    "name": "Login",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const body = pm.response.json();",
+                                    "if (body.data && body.data.token) {",
+                                    "    pm.collectionVariables.set('token', body.data.token);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "auth": { "type": "noauth" },
+                        "method": "POST",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"jane@example.com\",\n    \"password\": \"password\",\n    \"device_name\": \"postman\"\n}",
+                            "options": { "raw": { "language": "json" } }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/login",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "login"]
+                        }
+                    }
+                },
+                {
+                    "name": "Current user",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{base_url}}/api/user",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "user"]
+                        }
+                    }
+                },
+                {
+                    "name": "Logout",
+                    "request": {
+                        "method": "POST",
+                        "url": {
+                            "raw": "{{base_url}}/api/logout",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "logout"]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Stats",
+            "item": [
+                {
+                    "name": "Overview",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{base_url}}/api/stats",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "stats"]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Companies",
+            "item": [
+                {
+                    "name": "List companies",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{base_url}}/api/companies",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "companies"],
+                            "query": [
+                                { "key": "search", "value": "acme", "disabled": true },
+                                { "key": "per_page", "value": "15", "disabled": true }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Create company",
+                    "request": {
+                        "method": "POST",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Acme Corp\",\n    \"website\": \"https://acme.example.com\",\n    \"location\": \"Berlin, DE\",\n    \"notes\": \"Met their CTO at a meetup.\"\n}",
+                            "options": { "raw": { "language": "json" } }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/companies",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "companies"]
+                        }
+                    }
+                },
+                {
+                    "name": "Show company",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{base_url}}/api/companies/1",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "companies", "1"]
+                        }
+                    }
+                },
+                {
+                    "name": "Update company",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"location\": \"Remote\",\n    \"notes\": \"Hiring freeze until March.\"\n}",
+                            "options": { "raw": { "language": "json" } }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/companies/1",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "companies", "1"]
+                        }
+                    }
+                },
+                {
+                    "name": "Delete company",
+                    "request": {
+                        "method": "DELETE",
+                        "url": {
+                            "raw": "{{base_url}}/api/companies/1",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "companies", "1"]
+                        }
+                    }
+                },
+                {
+                    "name": "Restore company",
+                    "request": {
+                        "method": "POST",
+                        "url": {
+                            "raw": "{{base_url}}/api/companies/1/restore",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "companies", "1", "restore"]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Applications",
+            "item": [
+                {
+                    "name": "List applications",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{base_url}}/api/applications",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "applications"],
+                            "query": [
+                                { "key": "status", "value": "interview", "disabled": true },
+                                { "key": "company_id", "value": "1", "disabled": true },
+                                { "key": "applied_from", "value": "2026-01-01", "disabled": true },
+                                { "key": "applied_to", "value": "2026-12-31", "disabled": true },
+                                { "key": "search", "value": "engineer", "disabled": true },
+                                { "key": "sort", "value": "applied_at", "disabled": true },
+                                { "key": "direction", "value": "desc", "disabled": true },
+                                { "key": "per_page", "value": "15", "disabled": true }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Track application",
+                    "request": {
+                        "method": "POST",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"company_id\": 1,\n    \"role\": \"Backend Engineer\",\n    \"source\": \"linkedin\",\n    \"job_url\": \"https://acme.example.com/jobs/42\",\n    \"location\": \"Remote\",\n    \"salary_min\": 60000,\n    \"salary_max\": 80000,\n    \"currency\": \"USD\",\n    \"applied_at\": \"2026-12-01\",\n    \"notes\": \"Referred by a former colleague.\"\n}",
+                            "options": { "raw": { "language": "json" } }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/applications",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "applications"]
+                        }
+                    }
+                },
+                {
+                    "name": "Show application",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{base_url}}/api/applications/1",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "applications", "1"]
+                        }
+                    }
+                },
+                {
+                    "name": "Update application",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"status\": \"interview\",\n    \"notes\": \"Recruiter call went well.\"\n}",
+                            "options": { "raw": { "language": "json" } }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/applications/1",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "applications", "1"]
+                        }
+                    }
+                },
+                {
+                    "name": "Delete application",
+                    "request": {
+                        "method": "DELETE",
+                        "url": {
+                            "raw": "{{base_url}}/api/applications/1",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "applications", "1"]
+                        }
+                    }
+                },
+                {
+                    "name": "Restore application",
+                    "request": {
+                        "method": "POST",
+                        "url": {
+                            "raw": "{{base_url}}/api/applications/1/restore",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "applications", "1", "restore"]
+                        }
+                    }
+                },
+                {
+                    "name": "Export applications (CSV)",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{base_url}}/api/applications/export",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "applications", "export"],
+                            "query": [
+                                { "key": "status", "value": "offer", "disabled": true },
+                                { "key": "search", "value": "engineer", "disabled": true }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Status timeline",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{base_url}}/api/applications/1/history",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "applications", "1", "history"]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Interviews",
+            "item": [
+                {
+                    "name": "List interviews of an application",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{base_url}}/api/applications/1/interviews",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "applications", "1", "interviews"]
+                        }
+                    }
+                },
+                {
+                    "name": "Schedule interview",
+                    "request": {
+                        "method": "POST",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"type\": \"technical\",\n    \"scheduled_at\": \"2026-12-20 14:00:00\",\n    \"duration_minutes\": 60,\n    \"location\": \"Google Meet\",\n    \"notes\": \"Ask about the team structure.\"\n}",
+                            "options": { "raw": { "language": "json" } }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/applications/1/interviews",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "applications", "1", "interviews"]
+                        }
+                    }
+                },
+                {
+                    "name": "Upcoming interviews",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{base_url}}/api/interviews/upcoming",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "interviews", "upcoming"],
+                            "query": [
+                                { "key": "days", "value": "14", "disabled": true }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Show interview",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{base_url}}/api/interviews/1",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "interviews", "1"]
+                        }
+                    }
+                },
+                {
+                    "name": "Update interview",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"completed\": true,\n    \"notes\": \"Went well, waiting on feedback.\"\n}",
+                            "options": { "raw": { "language": "json" } }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/interviews/1",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "interviews", "1"]
+                        }
+                    }
+                },
+                {
+                    "name": "Delete interview",
+                    "request": {
+                        "method": "DELETE",
+                        "url": {
+                            "raw": "{{base_url}}/api/interviews/1",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "interviews", "1"]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Saved filters",
+            "item": [
+                {
+                    "name": "List saved filters",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{base_url}}/api/saved-filters",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "saved-filters"]
+                        }
+                    }
+                },
+                {
+                    "name": "Save a filter",
+                    "request": {
+                        "method": "POST",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Active interviews\",\n    \"filters\": {\n        \"status\": \"interview\",\n        \"applied_from\": \"2026-11-01\"\n    }\n}",
+                            "options": { "raw": { "language": "json" } }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/saved-filters",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "saved-filters"]
+                        }
+                    }
+                },
+                {
+                    "name": "Show saved filter",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{base_url}}/api/saved-filters/1",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "saved-filters", "1"]
+                        }
+                    }
+                },
+                {
+                    "name": "Update saved filter",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [{ "key": "Content-Type", "value": "application/json" }],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Interview stage\",\n    \"filters\": {\n        \"status\": \"interview\"\n    }\n}",
+                            "options": { "raw": { "language": "json" } }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/saved-filters/1",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "saved-filters", "1"]
+                        }
+                    }
+                },
+                {
+                    "name": "Delete saved filter",
+                    "request": {
+                        "method": "DELETE",
+                        "url": {
+                            "raw": "{{base_url}}/api/saved-filters/1",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "saved-filters", "1"]
+                        }
+                    }
+                },
+                {
+                    "name": "Run saved filter",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{base_url}}/api/saved-filters/1/applications",
+                            "host": ["{{base_url}}"],
+                            "path": ["api", "saved-filters", "1", "applications"]
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}
