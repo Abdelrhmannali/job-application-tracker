@@ -13,7 +13,7 @@ Built with Laravel, token authentication through Sanctum, and a test suite that 
 - **Applications** - role, status, source, job URL, location, salary range, application date and notes. Deleting a company deletes its applications.
 - **Status pipeline** - `applied` → `screening` → `interview` → `offer`, or `rejected` / `withdrawn` when an application leaves the pipeline.
 - **Interviews** - scheduled per application with a type (phone, technical, on-site, HR, other), duration, location and a `completed` flag.
-- **Filtering and sorting** - filter applications by status or company, search across role and company name, sort by date or role, paginate with a configurable page size.
+- **Filtering and sorting** - filter applications by status or company, search across role and company name, sort by date, role, status or salary; companies sort by name, recency or application count. Everything paginates with a configurable page size.
 - **Saved filters** - store a named set of application filters once, then re-run it against `/api/saved-filters/{id}/applications` instead of rebuilding the query string.
 - **Status timeline** - every application keeps a history of the statuses it has been through, written automatically on create and on each status change.
 - **Interview reminders** - an `interviews:remind` command emails the owner about interviews coming up, once per interview, so a date does not slip past unnoticed.
@@ -78,7 +78,7 @@ All endpoints are prefixed with `/api`. Authenticated endpoints expect `Authoriz
 | GET | `/api/user` | The authenticated user | Yes |
 | POST | `/api/logout` | Revoke the current token | Yes |
 | GET | `/api/stats` | Totals, counts per status, response and interview rates, upcoming interviews | Yes |
-| GET | `/api/companies` | List companies (with application counts) | Yes |
+| GET | `/api/companies` | List companies with application counts (search, sort, paginate) | Yes |
 | POST | `/api/companies` | Create a company | Yes |
 | GET | `/api/companies/{id}` | Show a company | Yes |
 | PATCH | `/api/companies/{id}` | Update a company | Yes |

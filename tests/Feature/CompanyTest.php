@@ -117,4 +117,32 @@ class CompanyTest extends TestCase
         $this->assertSoftDeleted('companies', ['id' => $company->id]);
         $this->assertSoftDeleted('applications', ['id' => $application->id]);
     }
+
+    public function test_companies_can_be_sorted_by_application_count(): void
+    {
+        $user = User::factory()->create();
+        $quiet = Company::factory()->for($user)->create(['name' => 'Alpha']);
+        $busy = Company::factory()->for($user)->create(['name' => 'Beta']);
+        Application::factory()->for($user)->for($busy)->count(3)->create();
+        Application::factory()->for($user)->for($quiet)->create();
+        Sanctum::actingAs($user);
+
+        $response = $this->getJson('/api/companies?sort=applications_count&direction=desc');
+
+        $response->assertOk();
+        $this->assertSame([$busy->id, $quiet->id], array_column($response->json('data'), 'id'));
+    }
+
+    public function test_company_sorting_falls_back_to_name_for_unknown_columns(): void
+    {
+        $user = User::factory()->create();
+        Company::factory()->for($user)->create(['name' => 'Zebra Inc']);
+        Company::factory()->for($user)->create(['name' => 'Acme Corp']);
+        Sanctum::actingAs($user);
+
+        $response = $this->getJson('/api/companies?sort=id&direction=desc');
+
+        $response->assertOk();
+        $this->assertSame(['Acme Corp', 'Zebra Inc'], array_column($response->json('data'), 'name'));
+    }
 }

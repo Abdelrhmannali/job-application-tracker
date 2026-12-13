@@ -20,7 +20,7 @@ class ApplicationController extends Controller
     /**
      * Columns the listing can be sorted by.
      */
-    private const SORTABLE = ['applied_at', 'created_at', 'role', 'status'];
+    private const SORTABLE = ['applied_at', 'created_at', 'role', 'status', 'salary_min', 'salary_max'];
 
     /**
      * List the applications of the authenticated user.

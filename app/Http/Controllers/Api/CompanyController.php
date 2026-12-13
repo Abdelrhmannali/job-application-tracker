@@ -15,10 +15,19 @@ use Illuminate\Http\Response;
 class CompanyController extends Controller
 {
     /**
+     * Columns the listing can be sorted by.
+     */
+    private const SORTABLE = ['name', 'created_at', 'applications_count'];
+
+    /**
      * List the companies of the authenticated user.
      */
     public function index(Request $request): AnonymousResourceCollection
     {
+        $sort = $request->string('sort')->toString();
+        $sort = in_array($sort, self::SORTABLE, true) ? $sort : 'name';
+        $direction = $request->string('direction')->toString() === 'desc' ? 'desc' : 'asc';
+
         $companies = $request->user()->companies()
             ->withCount('applications')
             ->when($request->filled('search'), function ($query) use ($request) {
@@ -26,7 +35,8 @@ class CompanyController extends Controller
 
                 $query->where('name', 'like', $term);
             })
-            ->orderBy('name')
+            ->orderBy($sort, $direction)
+            ->orderBy('id')
             ->paginate($this->perPage($request))
             ->withQueryString();
 

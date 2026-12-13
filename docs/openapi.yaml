@@ -121,7 +121,24 @@ paths:
   /companies:
     get:
       tags: [Companies]
-      summary: List companies (with application counts)
+      summary: List companies (search, sort, paginate)
+      parameters:
+        - name: search
+          in: query
+          description: Matches the company name
+          schema: { type: string }
+        - name: sort
+          in: query
+          schema: { type: string, enum: [name, created_at, applications_count], default: name }
+        - name: direction
+          in: query
+          schema: { type: string, enum: [asc, desc], default: asc }
+        - name: per_page
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 15 }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
       responses:
         '200':
           description: The user's companies
@@ -255,7 +272,7 @@ paths:
           schema: { type: string }
         - name: sort
           in: query
-          schema: { type: string, enum: [applied_at, created_at, role, status], default: created_at }
+          schema: { type: string, enum: [applied_at, created_at, role, status, salary_min, salary_max], default: created_at }
         - name: direction
           in: query
           schema: { type: string, enum: [asc, desc], default: desc }

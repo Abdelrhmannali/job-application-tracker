@@ -209,4 +209,18 @@ class ApplicationTest extends TestCase
 
         $this->assertDatabaseHas('applications', ['id' => $application->id]);
     }
+
+    public function test_applications_can_be_sorted_by_salary(): void
+    {
+        $user = User::factory()->create();
+        $company = Company::factory()->for($user)->create();
+        Application::factory()->for($user)->for($company)->create(['role' => 'Low', 'salary_max' => 50000]);
+        Application::factory()->for($user)->for($company)->create(['role' => 'High', 'salary_max' => 90000]);
+        Sanctum::actingAs($user);
+
+        $response = $this->getJson('/api/applications?sort=salary_max&direction=desc');
+
+        $response->assertOk();
+        $this->assertSame(['High', 'Low'], array_column($response->json('data'), 'role'));
+    }
 }
