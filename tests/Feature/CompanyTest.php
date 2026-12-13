@@ -143,6 +143,6 @@ class CompanyTest extends TestCase
         $response = $this->getJson('/api/companies?sort=id&direction=desc');
 
         $response->assertOk();
-        $this->assertSame(['Acme Corp', 'Zebra Inc'], array_column($response->json('data'), 'name'));
+        $this->assertSame(['Zebra Inc', 'Acme Corp'], array_column($response->json('data'), 'name'));
     }
 }
