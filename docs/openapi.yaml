@@ -116,6 +116,20 @@ paths:
                 type: object
                 properties:
                   data: { $ref: '#/components/schemas/Stats' }
+              example:
+                data:
+                  total_applications: 1
+                  active_applications: 1
+                  by_status:
+                    applied: 0
+                    screening: 0
+                    interview: 1
+                    offer: 0
+                    rejected: 0
+                    withdrawn: 0
+                  response_rate: 1
+                  interview_rate: 1
+                  upcoming_interviews: 1
         '401': { $ref: '#/components/responses/Unauthenticated' }
 
   /companies:
@@ -150,6 +164,42 @@ paths:
                   data:
                     type: array
                     items: { $ref: '#/components/schemas/Company' }
+              example:
+                data:
+                - id: 1
+                  name: Acme Corp
+                  website: https://acme.example.com
+                  location: Berlin, DE
+                  notes: null
+                  applications_count: 1
+                  created_at: '2026-12-14T11:32:05+00:00'
+                  updated_at: '2026-12-14T11:32:05+00:00'
+                links:
+                  first: http://localhost:8000/api/companies?page=1
+                  last: http://localhost:8000/api/companies?page=1
+                  prev: null
+                  next: null
+                meta:
+                  current_page: 1
+                  from: 1
+                  last_page: 1
+                  links:
+                  - url: null
+                    label: '&laquo; Previous'
+                    page: null
+                    active: false
+                  - url: http://localhost:8000/api/companies?page=1
+                    label: '1'
+                    page: 1
+                    active: true
+                  - url: null
+                    label: Next &raquo;
+                    page: null
+                    active: false
+                  path: http://localhost:8000/api/companies
+                  per_page: 15
+                  to: 1
+                  total: 1
         '401': { $ref: '#/components/responses/Unauthenticated' }
     post:
       tags: [Companies]
@@ -288,6 +338,58 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ApplicationPage' }
+              example:
+                data:
+                - id: 1
+                  role: Backend Engineer
+                  status: interview
+                  status_label: Interviewing
+                  source: linkedin
+                  job_url: https://acme.example.com/jobs/42
+                  location: Remote
+                  salary:
+                    min: 60000
+                    max: 80000
+                    currency: USD
+                  applied_at: '2026-12-01'
+                  notes: Referred by a former colleague.
+                  company:
+                    id: 1
+                    name: Acme Corp
+                    website: https://acme.example.com
+                    location: Berlin, DE
+                    notes: null
+                    created_at: '2026-12-14T11:32:05+00:00'
+                    updated_at: '2026-12-14T11:32:05+00:00'
+                  interviews_count: 1
+                  created_at: '2026-12-14T11:32:05+00:00'
+                  updated_at: '2026-12-14T11:32:05+00:00'
+                links:
+                  first: http://localhost:8000/api/applications?page=1
+                  last: http://localhost:8000/api/applications?page=1
+                  prev: null
+                  next: null
+                meta:
+                  current_page: 1
+                  from: 1
+                  last_page: 1
+                  links:
+                  - url: null
+                    label: '&laquo; Previous'
+                    page: null
+                    active: false
+                  - url: http://localhost:8000/api/applications?page=1
+                    label: '1'
+                    page: 1
+                    active: true
+                  - url: null
+                    label: Next &raquo;
+                    page: null
+                    active: false
+                  path: http://localhost:8000/api/applications
+                  per_page: 15
+                  to: 1
+                  total: 1
         '401': { $ref: '#/components/responses/Unauthenticated' }
     post:
       tags: [Applications]
@@ -360,6 +462,50 @@ paths:
                 type: object
                 properties:
                   data: { $ref: '#/components/schemas/Application' }
+              example:
+                data:
+                  id: 1
+                  role: Backend Engineer
+                  status: interview
+                  status_label: Interviewing
+                  source: linkedin
+                  job_url: https://acme.example.com/jobs/42
+                  location: Remote
+                  salary:
+                    min: 60000
+                    max: 80000
+                    currency: USD
+                  applied_at: '2026-12-01'
+                  notes: Referred by a former colleague.
+                  company:
+                    id: 1
+                    name: Acme Corp
+                    website: https://acme.example.com
+                    location: Berlin, DE
+                    notes: null
+                    created_at: '2026-12-14T11:32:05+00:00'
+                    updated_at: '2026-12-14T11:32:05+00:00'
+                  interviews:
+                  - id: 1
+                    application_id: 1
+                    type: technical
+                    type_label: Technical interview
+                    scheduled_at: '2026-12-17T14:00:00+00:00'
+                    duration_minutes: 60
+                    location: Google Meet
+                    notes: null
+                    completed: false
+                    created_at: '2026-12-14T11:32:05+00:00'
+                    updated_at: '2026-12-14T11:32:05+00:00'
+                  status_history:
+                  - id: 1
+                    from_status: null
+                    from_status_label: null
+                    to_status: interview
+                    to_status_label: Interviewing
+                    changed_at: '2026-12-14T11:32:05+00:00'
+                  created_at: '2026-12-14T11:32:05+00:00'
+                  updated_at: '2026-12-14T11:32:05+00:00'
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '404': { $ref: '#/components/responses/NotFound' }
     patch:
@@ -492,6 +638,24 @@ paths:
                   data:
                     type: array
                     items: { $ref: '#/components/schemas/Interview' }
+              example:
+                data:
+                - id: 1
+                  application_id: 1
+                  type: technical
+                  type_label: Technical interview
+                  scheduled_at: '2026-12-17T14:00:00+00:00'
+                  duration_minutes: 60
+                  location: Google Meet
+                  notes: null
+                  completed: false
+                  application:
+                    id: 1
+                    role: Backend Engineer
+                    status: interview
+                    company: Acme Corp
+                  created_at: '2026-12-14T11:32:05+00:00'
+                  updated_at: '2026-12-14T11:32:05+00:00'
         '401': { $ref: '#/components/responses/Unauthenticated' }
 
   /interviews/{interview}:
@@ -900,11 +1064,15 @@ components:
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
+          example:
+            message: Unauthenticated.
     NotFound:
       description: Not found, or owned by another user
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
+          example:
+            message: Not found.
     ValidationError:
       description: Validation failed
       content:
@@ -919,6 +1087,13 @@ components:
                     additionalProperties:
                       type: array
                       items: { type: string }
+          example:
+            message: The company id field is required. (and 1 more error)
+            errors:
+              company_id:
+              - The company id field is required.
+              role:
+              - The role field is required.
 
 security:
   - bearerAuth: []

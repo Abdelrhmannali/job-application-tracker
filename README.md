@@ -105,7 +105,7 @@ All endpoints are prefixed with `/api`. Authenticated endpoints expect `Authoriz
 | DELETE | `/api/saved-filters/{id}` | Delete a saved filter | Yes |
 | GET | `/api/saved-filters/{id}/applications` | List the applications that match a saved filter | Yes |
 
-The full spec is in [docs/openapi.yaml](docs/openapi.yaml), ready for Swagger UI, Postman or Insomnia. A ready-to-import Postman collection lives at [docs/postman_collection.json](docs/postman_collection.json): import it, set the `base_url` variable, and the Register and Login requests store the returned token for every other request automatically.
+The full spec is in [docs/openapi.yaml](docs/openapi.yaml), ready for Swagger UI, Postman or Insomnia, with response examples captured from the running API. A ready-to-import Postman collection lives at [docs/postman_collection.json](docs/postman_collection.json): import it, set the `base_url` variable, and the Register and Login requests store the returned token for every other request automatically.
 
 ### Authentication
 
