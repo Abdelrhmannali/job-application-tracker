@@ -30,6 +30,7 @@ class ApplicationResource extends JsonResource
                 'currency' => $this->currency,
             ],
             'applied_at' => $this->applied_at?->toDateString(),
+            'follow_up_date' => $this->follow_up_date?->toDateString(),
             'notes' => $this->notes,
             'company' => new CompanyResource($this->whenLoaded('company')),
             'interviews' => InterviewResource::collection($this->whenLoaded('interviews')),

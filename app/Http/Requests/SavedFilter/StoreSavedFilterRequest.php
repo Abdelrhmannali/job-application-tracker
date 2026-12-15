@@ -25,7 +25,7 @@ class StoreSavedFilterRequest extends FormRequest
                 'max:100',
                 Rule::unique('saved_filters', 'name')->where('user_id', $this->user()->id),
             ],
-            'filters' => ['required', 'array:status,company_id,search,applied_from,applied_to'],
+            'filters' => ['required', 'array:status,company_id,search,applied_from,applied_to,follow_up'],
             'filters.status' => ['nullable', Rule::enum(ApplicationStatus::class)],
             'filters.company_id' => [
                 'nullable',
@@ -35,6 +35,7 @@ class StoreSavedFilterRequest extends FormRequest
             'filters.search' => ['nullable', 'string', 'max:255'],
             'filters.applied_from' => ['nullable', 'date'],
             'filters.applied_to' => ['nullable', 'date', 'after_or_equal:filters.applied_from'],
+            'filters.follow_up' => ['nullable', Rule::in(['due', 'overdue'])],
         ];
     }
 }

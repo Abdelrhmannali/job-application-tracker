@@ -28,6 +28,7 @@ class ApplicationExportTest extends TestCase
             'status' => ApplicationStatus::Interview,
             'location' => 'Remote',
             'applied_at' => '2026-12-01',
+            'follow_up_date' => '2026-12-20',
         ]);
         Sanctum::actingAs($user);
 
@@ -40,7 +41,7 @@ class ApplicationExportTest extends TestCase
         $rows = $this->rows($response->streamedContent());
 
         $this->assertSame(
-            ['ID', 'Company', 'Role', 'Status', 'Status label', 'Source', 'Job URL', 'Location', 'Salary min', 'Salary max', 'Currency', 'Applied at', 'Interviews', 'Notes', 'Created at'],
+            ['ID', 'Company', 'Role', 'Status', 'Status label', 'Source', 'Job URL', 'Location', 'Salary min', 'Salary max', 'Currency', 'Applied at', 'Follow-up date', 'Interviews', 'Notes', 'Created at'],
             $rows[0],
         );
         $this->assertCount(2, $rows);
@@ -50,7 +51,8 @@ class ApplicationExportTest extends TestCase
         $this->assertSame('Interviewing', $rows[1][4]);
         $this->assertSame('Remote', $rows[1][7]);
         $this->assertSame('2026-12-01', $rows[1][11]);
-        $this->assertSame('0', $rows[1][12]);
+        $this->assertSame('2026-12-20', $rows[1][12]);
+        $this->assertSame('0', $rows[1][13]);
     }
 
     public function test_it_honours_the_same_filters_as_the_list(): void
@@ -108,7 +110,7 @@ class ApplicationExportTest extends TestCase
         );
 
         $this->assertStringStartsWith("'=", $rows[1][2]);
-        $this->assertStringStartsWith("'+", $rows[1][13]);
+        $this->assertStringStartsWith("'+", $rows[1][14]);
     }
 
     /**

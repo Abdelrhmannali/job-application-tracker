@@ -34,6 +34,7 @@ class StoreApplicationRequest extends FormRequest
             'salary_max' => ['nullable', 'integer', 'min:0', 'max:100000000'],
             'currency' => ['nullable', 'string', 'size:3'],
             'applied_at' => ['nullable', 'date', 'before_or_equal:today'],
+            'follow_up_date' => ['nullable', 'date'],
             'notes' => ['nullable', 'string', 'max:5000'],
         ];
     }

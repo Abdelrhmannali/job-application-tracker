@@ -316,13 +316,17 @@ paths:
           in: query
           description: Only applications applied on or before this date
           schema: { type: string, format: date }
+        - name: follow_up
+          in: query
+          description: Only applications whose follow-up date is today (due) or in the past (overdue)
+          schema: { type: string, enum: [due, overdue] }
         - name: search
           in: query
           description: Matches the role or the company name
           schema: { type: string }
         - name: sort
           in: query
-          schema: { type: string, enum: [applied_at, created_at, role, status, salary_min, salary_max], default: created_at }
+          schema: { type: string, enum: [applied_at, follow_up_date, created_at, role, status, salary_min, salary_max], default: created_at }
         - name: direction
           in: query
           schema: { type: string, enum: [asc, desc], default: desc }
@@ -352,6 +356,7 @@ paths:
                     max: 80000
                     currency: USD
                   applied_at: '2026-12-01'
+                  follow_up_date: '2026-12-20'
                   notes: Referred by a former colleague.
                   company:
                     id: 1
@@ -359,11 +364,11 @@ paths:
                     website: https://acme.example.com
                     location: Berlin, DE
                     notes: null
-                    created_at: '2026-12-14T11:32:05+00:00'
-                    updated_at: '2026-12-14T11:32:05+00:00'
+                    created_at: '2026-12-15T11:31:54+00:00'
+                    updated_at: '2026-12-15T11:31:54+00:00'
                   interviews_count: 1
-                  created_at: '2026-12-14T11:32:05+00:00'
-                  updated_at: '2026-12-14T11:32:05+00:00'
+                  created_at: '2026-12-15T11:31:54+00:00'
+                  updated_at: '2026-12-15T11:31:54+00:00'
                 links:
                   first: http://localhost:8000/api/applications?page=1
                   last: http://localhost:8000/api/applications?page=1
@@ -428,6 +433,10 @@ paths:
         - name: applied_to
           in: query
           schema: { type: string, format: date }
+        - name: follow_up
+          in: query
+          description: Only applications whose follow-up date is today (due) or in the past (overdue)
+          schema: { type: string, enum: [due, overdue] }
         - name: search
           in: query
           description: Matches the role or the company name
@@ -476,6 +485,7 @@ paths:
                     max: 80000
                     currency: USD
                   applied_at: '2026-12-01'
+                  follow_up_date: '2026-12-20'
                   notes: Referred by a former colleague.
                   company:
                     id: 1
@@ -483,29 +493,29 @@ paths:
                     website: https://acme.example.com
                     location: Berlin, DE
                     notes: null
-                    created_at: '2026-12-14T11:32:05+00:00'
-                    updated_at: '2026-12-14T11:32:05+00:00'
+                    created_at: '2026-12-15T11:31:54+00:00'
+                    updated_at: '2026-12-15T11:31:54+00:00'
                   interviews:
                   - id: 1
                     application_id: 1
                     type: technical
                     type_label: Technical interview
-                    scheduled_at: '2026-12-17T14:00:00+00:00'
+                    scheduled_at: '2026-12-18T14:00:00+00:00'
                     duration_minutes: 60
                     location: Google Meet
                     notes: null
                     completed: false
-                    created_at: '2026-12-14T11:32:05+00:00'
-                    updated_at: '2026-12-14T11:32:05+00:00'
+                    created_at: '2026-12-15T11:31:54+00:00'
+                    updated_at: '2026-12-15T11:31:54+00:00'
                   status_history:
                   - id: 1
                     from_status: null
                     from_status_label: null
                     to_status: interview
                     to_status_label: Interviewing
-                    changed_at: '2026-12-14T11:32:05+00:00'
-                  created_at: '2026-12-14T11:32:05+00:00'
-                  updated_at: '2026-12-14T11:32:05+00:00'
+                    changed_at: '2026-12-15T11:31:54+00:00'
+                  created_at: '2026-12-15T11:31:54+00:00'
+                  updated_at: '2026-12-15T11:31:54+00:00'
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '404': { $ref: '#/components/responses/NotFound' }
     patch:
@@ -907,6 +917,7 @@ components:
             max: { type: integer, nullable: true }
             currency: { type: string, nullable: true, example: USD }
         applied_at: { type: string, format: date, nullable: true }
+        follow_up_date: { type: string, format: date, nullable: true, description: When to chase this application next }
         notes: { type: string, nullable: true }
         company: { $ref: '#/components/schemas/Company' }
         interviews:
@@ -935,6 +946,7 @@ components:
         salary_max: { type: integer, minimum: 0, maximum: 100000000, nullable: true }
         currency: { type: string, minLength: 3, maxLength: 3, nullable: true, example: USD }
         applied_at: { type: string, format: date, nullable: true, description: Not in the future }
+        follow_up_date: { type: string, format: date, nullable: true, description: When to chase this application next }
         notes: { type: string, maxLength: 5000, nullable: true }
 
     Interview:
@@ -1004,6 +1016,7 @@ components:
         search: { type: string, maxLength: 255, nullable: true, description: Matches the role or the company name }
         applied_from: { type: string, format: date, nullable: true }
         applied_to: { type: string, format: date, nullable: true, description: Not before applied_from }
+        follow_up: { type: string, enum: [due, overdue], nullable: true, description: Follow-up date is today (due) or in the past (overdue) }
 
     SavedFilterInput:
       type: object

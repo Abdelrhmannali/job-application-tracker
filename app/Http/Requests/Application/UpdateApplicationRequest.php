@@ -35,6 +35,7 @@ class UpdateApplicationRequest extends FormRequest
             'salary_max' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:100000000'],
             'currency' => ['sometimes', 'nullable', 'string', 'size:3'],
             'applied_at' => ['sometimes', 'nullable', 'date', 'before_or_equal:today'],
+            'follow_up_date' => ['sometimes', 'nullable', 'date'],
             'notes' => ['sometimes', 'nullable', 'string', 'max:5000'],
         ];
     }

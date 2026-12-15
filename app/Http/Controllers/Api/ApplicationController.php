@@ -20,7 +20,7 @@ class ApplicationController extends Controller
     /**
      * Columns the listing can be sorted by.
      */
-    private const SORTABLE = ['applied_at', 'created_at', 'role', 'status', 'salary_min', 'salary_max'];
+    private const SORTABLE = ['applied_at', 'follow_up_date', 'created_at', 'role', 'status', 'salary_min', 'salary_max'];
 
     /**
      * List the applications of the authenticated user.
@@ -67,7 +67,7 @@ class ApplicationController extends Controller
             fputcsv($handle, [
                 'ID', 'Company', 'Role', 'Status', 'Status label', 'Source', 'Job URL',
                 'Location', 'Salary min', 'Salary max', 'Currency', 'Applied at',
-                'Interviews', 'Notes', 'Created at',
+                'Follow-up date', 'Interviews', 'Notes', 'Created at',
             ]);
 
             $applications->chunk(200, function ($chunk) use ($handle): void {
@@ -85,6 +85,7 @@ class ApplicationController extends Controller
                         $application->salary_max,
                         $this->csvCell($application->currency),
                         $application->applied_at?->toDateString(),
+                        $application->follow_up_date?->toDateString(),
                         $application->interviews_count,
                         $this->csvCell($application->notes),
                         $application->created_at?->toIso8601String(),
@@ -195,6 +196,7 @@ class ApplicationController extends Controller
             'company_id' => $request->input('company_id'),
             'applied_from' => $request->input('applied_from'),
             'applied_to' => $request->input('applied_to'),
+            'follow_up' => $request->input('follow_up'),
             'search' => $request->input('search'),
         ];
     }

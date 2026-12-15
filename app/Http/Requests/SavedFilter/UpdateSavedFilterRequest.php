@@ -28,7 +28,7 @@ class UpdateSavedFilterRequest extends FormRequest
                     ->where('user_id', $this->user()->id)
                     ->ignore($this->route('savedFilter')),
             ],
-            'filters' => ['sometimes', 'required', 'array:status,company_id,search,applied_from,applied_to'],
+            'filters' => ['sometimes', 'required', 'array:status,company_id,search,applied_from,applied_to,follow_up'],
             'filters.status' => ['nullable', Rule::enum(ApplicationStatus::class)],
             'filters.company_id' => [
                 'nullable',
@@ -38,6 +38,7 @@ class UpdateSavedFilterRequest extends FormRequest
             'filters.search' => ['nullable', 'string', 'max:255'],
             'filters.applied_from' => ['nullable', 'date'],
             'filters.applied_to' => ['nullable', 'date', 'after_or_equal:filters.applied_from'],
+            'filters.follow_up' => ['nullable', Rule::in(['due', 'overdue'])],
         ];
     }
 }

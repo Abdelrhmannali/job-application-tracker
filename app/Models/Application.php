@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'salary_max',
     'currency',
     'applied_at',
+    'follow_up_date',
     'notes',
 ])]
 class Application extends Model
@@ -40,6 +41,7 @@ class Application extends Model
         return [
             'status' => ApplicationStatus::class,
             'applied_at' => 'date',
+            'follow_up_date' => 'date',
             'salary_min' => 'integer',
             'salary_max' => 'integer',
         ];
@@ -66,6 +68,13 @@ class Application extends Model
             })
             ->when(filled($filters['applied_to'] ?? null), function (Builder $query) use ($filters) {
                 $query->whereDate('applied_at', '<=', $filters['applied_to']);
+            })
+            ->when(filled($filters['follow_up'] ?? null), function (Builder $query) use ($filters) {
+                if ($filters['follow_up'] === 'due') {
+                    $query->whereDate('follow_up_date', today());
+                } elseif ($filters['follow_up'] === 'overdue') {
+                    $query->whereDate('follow_up_date', '<', today());
+                }
             })
             ->when(filled($filters['search'] ?? null), function (Builder $query) use ($filters) {
                 $term = '%'.$filters['search'].'%';
