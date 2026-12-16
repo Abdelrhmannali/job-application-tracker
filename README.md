@@ -19,9 +19,10 @@ Built with Laravel, token authentication through Sanctum, and a test suite that 
 - **Interview reminders** - an `interviews:remind` command emails the owner about interviews coming up, once per interview, so a date does not slip past unnoticed.
 - **CSV export** - `GET /api/applications/export` streams the same filtered list as a CSV file, with formula-looking cells neutralised so a spreadsheet cannot be tricked into running them.
 - **Soft deletes** - deleting a company, application or interview keeps the row and hides it from every listing, lookup and export. Deleting a company or application takes its children with it, and `POST .../restore` brings the whole branch back.
+- **Rate limiting** - 10 attempts per minute per IP on registration and login, 60 requests per minute per user on every authenticated endpoint; the answer is a JSON `429`.
 - **Ownership** - one policy per model (`ApplicationPolicy`, `CompanyPolicy`, `InterviewPolicy`, `SavedFilterPolicy`) decides who may view, update, delete or restore a record, and controllers ask the policy rather than filtering queries by hand. A refusal is rendered as `404`, not `403`, so ids are never confirmed.
 - **Validation** - dedicated form requests with per-field messages, including "salary_min must not be greater than salary_max".
-- **Tests** - 96 feature tests covering auth, CRUD, validation, filtering, follow-ups, saved filters, status history, reminders, soft deletes, docs coverage and cross-user isolation, plus unit tests for the status enum.
+- **Tests** - 99 feature tests covering auth, CRUD, validation, filtering, follow-ups, saved filters, status history, reminders, soft deletes, rate limiting, docs coverage and cross-user isolation, plus unit tests for the status enum.
 - **CI** - GitHub Actions runs the test suite on PHP 8.4, checks code style with Pint, and builds the Docker image.
 - **Docker** - a `Dockerfile` for the app and a `docker-compose.yml` with MySQL 8.4.
 
@@ -109,7 +110,7 @@ The full spec is in [docs/openapi.yaml](docs/openapi.yaml), ready for Swagger UI
 
 ### Authentication
 
-`/api/register` and `/api/login` are rate limited to 10 requests per minute per IP; extra requests get `429 Too Many Requests`.
+`/api/register` and `/api/login` are rate limited to 10 requests per minute per IP, and every authenticated endpoint allows 60 requests per minute per user; extra requests get `429 Too Many Requests`. Unauthenticated calls do not consume the limit.
 
 ```bash
 # Register
