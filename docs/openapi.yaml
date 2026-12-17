@@ -5,8 +5,8 @@ info:
   description: >-
     A REST API for keeping a job search organised: the companies you are
     talking to, the roles you applied for, where each application stands,
-    and the interviews you have scheduled. All endpoints are scoped to the
-    authenticated user.
+    and the interviews you have scheduled. Protected endpoints are scoped
+    to the authenticated user.
   license:
     name: MIT
 servers:
@@ -35,6 +35,33 @@ paths:
                   name: { type: string }
                   version: { type: string }
                   status: { type: string, example: ok }
+
+  /ready:
+    get:
+      summary: Check database readiness
+      description: Runs a read-only query on the configured write connection. Does not check migrations or mail delivery. Responses are not cached.
+      security: []
+      responses:
+        '200':
+          description: The database accepted the probe query
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, enum: [ready] }
+              example: { status: ready }
+        '503':
+          description: The probe query failed; database details are not exposed
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, enum: [unavailable] }
+              example: { status: unavailable }
 
   /register:
     post:

@@ -22,7 +22,7 @@ Built with Laravel, token authentication through Sanctum, and a test suite that 
 - **Rate limiting** - 10 attempts per minute per IP on registration and login, 60 requests per minute per user on every authenticated endpoint; the answer is a JSON `429`.
 - **Ownership** - one policy per model (`ApplicationPolicy`, `CompanyPolicy`, `InterviewPolicy`, `SavedFilterPolicy`) decides who may view, update, delete or restore a record, and controllers ask the policy rather than filtering queries by hand. A refusal is rendered as `404`, not `403`, so ids are never confirmed.
 - **Validation** - dedicated form requests with per-field messages, including "salary_min must not be greater than salary_max".
-- **Tests** - 99 feature tests covering auth, CRUD, validation, filtering, follow-ups, saved filters, status history, reminders, soft deletes, rate limiting, docs coverage and cross-user isolation, plus unit tests for the status enum.
+- **Tests** - 101 feature tests covering auth, CRUD, validation, filtering, follow-ups, saved filters, status history, reminders, soft deletes, rate limiting, docs coverage and cross-user isolation, plus unit tests for the status enum.
 - **CI** - GitHub Actions runs the test suite on PHP 8.4, checks code style with Pint, and builds the Docker image.
 - **Docker** - a `Dockerfile` for the app and a `docker-compose.yml` with MySQL 8.4.
 
@@ -74,6 +74,7 @@ All endpoints are prefixed with `/api`. Authenticated endpoints expect `Authoriz
 | Method | Endpoint | Description | Auth |
 | --- | --- | --- | --- |
 | GET | `/api` | Service name, version and status | No |
+| GET | `/api/ready` | Check that the app can query the database | No |
 | POST | `/api/register` | Create an account and receive a token | No |
 | POST | `/api/login` | Exchange credentials for a token | No |
 | GET | `/api/user` | The authenticated user | Yes |
@@ -107,6 +108,10 @@ All endpoints are prefixed with `/api`. Authenticated endpoints expect `Authoriz
 | GET | `/api/saved-filters/{id}/applications` | List the applications that match a saved filter | Yes |
 
 The full spec is in [docs/openapi.yaml](docs/openapi.yaml), ready for Swagger UI, Postman or Insomnia, with response examples captured from the running API. A ready-to-import Postman collection lives at [docs/postman_collection.json](docs/postman_collection.json): import it, set the `base_url` variable, and the Register and Login requests store the returned token for every other request automatically.
+
+### Health checks
+
+Use `/up` for liveness (whether Laravel can serve requests) and `/api/ready` for database readiness. The readiness check runs a read-only query on the configured write connection. It returns `200` with `{"status":"ready"}` when the query succeeds, or `503` with `{"status":"unavailable"}` without database details when it fails. Responses are not cached. The probe does not check migrations or mail delivery.
 
 ### Authentication
 

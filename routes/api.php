@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\ApplicationController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CompanyController;
 use App\Http\Controllers\Api\InterviewController;
+use App\Http\Controllers\Api\ReadinessController;
 use App\Http\Controllers\Api\SavedFilterController;
 use App\Http\Controllers\Api\StatsController;
 use Illuminate\Support\Facades\Route;
@@ -13,6 +14,8 @@ Route::get('/', fn () => response()->json([
     'version' => '1.0.0',
     'status' => 'ok',
 ]));
+
+Route::get('/ready', ReadinessController::class);
 
 Route::middleware('throttle:10,1')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);

@@ -46,6 +46,26 @@
                             ]
                         }
                     }
+                },
+                {
+                    "name": "Database readiness",
+                    "request": {
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "method": "GET",
+                        "description": "Returns 200 when the app can query its database and 503 when it cannot.",
+                        "url": {
+                            "raw": "{{base_url}}/api/ready",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "ready"
+                            ]
+                        }
+                    }
                 }
             ]
         },
