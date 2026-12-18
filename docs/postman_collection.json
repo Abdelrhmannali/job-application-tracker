@@ -355,6 +355,7 @@
                     "name": "Restore company",
                     "request": {
                         "method": "POST",
+                        "description": "Restores children deleted by the company cascade, leaving earlier deletes in the trash.",
                         "url": {
                             "raw": "{{base_url}}/api/companies/1/restore",
                             "host": [
@@ -538,6 +539,7 @@
                     "name": "Restore application",
                     "request": {
                         "method": "POST",
+                        "description": "Restores interviews deleted by the application cascade. Returns 409 while the company is deleted.",
                         "url": {
                             "raw": "{{base_url}}/api/applications/1/restore",
                             "host": [

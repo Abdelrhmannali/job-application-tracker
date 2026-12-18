@@ -35,8 +35,7 @@ class Company extends Model
     }
 
     /**
-     * Soft delete applications together with their company, and bring
-     * them back when the company is restored.
+     * Restore only applications that were deleted by this company cascade.
      */
     protected static function booted(): void
     {
@@ -45,11 +44,16 @@ class Company extends Model
                 return;
             }
 
-            $company->applications()->get()->each->delete();
+            $company->applications()->eachById(function (Application $application): void {
+                $application->deleted_by_parent = true;
+                $application->saveQuietly();
+                $application->delete();
+            });
         });
 
         static::restored(function (Company $company): void {
-            $company->applications()->withTrashed()->get()->each->restore();
+            $company->applications()->onlyTrashed()->where('deleted_by_parent', true)
+                ->eachById(fn (Application $application) => $application->restore());
         });
     }
 }

@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 
 class CompanyController extends Controller
 {
@@ -82,7 +83,7 @@ class CompanyController extends Controller
     {
         $this->authorize('delete', $company);
 
-        $company->delete();
+        DB::transaction(fn () => $company->delete());
 
         return response()->noContent();
     }
@@ -94,7 +95,7 @@ class CompanyController extends Controller
     {
         $this->authorize('restore', $company);
 
-        $company->restore();
+        DB::transaction(fn () => $company->restore());
 
         return response()->json(['data' => new CompanyResource($company->loadCount('applications'))]);
     }

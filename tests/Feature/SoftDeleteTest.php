@@ -91,6 +91,52 @@ class SoftDeleteTest extends TestCase
         $this->assertDatabaseHas('interviews', ['id' => $interview->id, 'deleted_at' => null]);
     }
 
+    public function test_a_company_restore_only_brings_back_records_deleted_by_the_cascade(): void
+    {
+        $user = User::factory()->create();
+        $company = Company::factory()->for($user)->create();
+        $kept = Application::factory()->for($user)->for($company)->create();
+        $removed = Application::factory()->for($user)->for($company)->create();
+        $keptInterview = Interview::factory()->for($kept)->create();
+        $removedInterview = Interview::factory()->for($kept)->create();
+        $interviewOfRemovedApplication = Interview::factory()->for($removed)->create();
+        Sanctum::actingAs($user);
+
+        $this->deleteJson("/api/interviews/{$removedInterview->id}")->assertNoContent();
+        $this->deleteJson("/api/applications/{$removed->id}")->assertNoContent();
+        $this->deleteJson("/api/companies/{$company->id}")->assertNoContent();
+
+        $this->postJson("/api/companies/{$company->id}/restore")->assertOk();
+
+        $this->assertNotSoftDeleted($kept);
+        $this->assertNotSoftDeleted($keptInterview);
+        $this->assertSoftDeleted($removed);
+        $this->assertSoftDeleted($removedInterview);
+        $this->assertSoftDeleted($interviewOfRemovedApplication);
+
+        // Once restored, the next standalone delete must remain standalone.
+        $this->deleteJson("/api/applications/{$kept->id}")->assertNoContent();
+        $this->deleteJson("/api/companies/{$company->id}")->assertNoContent();
+        $this->postJson("/api/companies/{$company->id}/restore")->assertOk();
+        $this->assertSoftDeleted($kept);
+        $this->assertSoftDeleted($keptInterview);
+    }
+
+    public function test_an_application_cannot_be_restored_while_its_company_is_deleted(): void
+    {
+        $user = User::factory()->create();
+        $company = Company::factory()->for($user)->create();
+        $application = Application::factory()->for($user)->for($company)->create();
+        Sanctum::actingAs($user);
+
+        $this->deleteJson("/api/companies/{$company->id}")->assertNoContent();
+
+        $this->postJson("/api/applications/{$application->id}/restore")
+            ->assertStatus(409)
+            ->assertJsonPath('message', 'Restore the company first.');
+        $this->assertSoftDeleted($application);
+    }
+
     public function test_trashed_applications_are_excluded_from_the_csv_export(): void
     {
         $user = User::factory()->create();

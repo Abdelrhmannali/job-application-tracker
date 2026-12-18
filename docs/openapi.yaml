@@ -319,7 +319,8 @@ paths:
       - { $ref: '#/components/parameters/CompanyId' }
     post:
       tags: [Companies]
-      summary: Restore a soft-deleted company with its applications
+      summary: Restore a soft-deleted company
+      description: Restores applications and interviews deleted by the company cascade, leaving separately deleted or unmarked records in the trash.
       responses:
         '200':
           description: Company restored
@@ -597,7 +598,8 @@ paths:
       - { $ref: '#/components/parameters/ApplicationId' }
     post:
       tags: [Applications]
-      summary: Restore a soft-deleted application with its interviews
+      summary: Restore a soft-deleted application
+      description: Restores only interviews deleted by the application cascade. The application must belong to an active company.
       responses:
         '200':
           description: Application restored
@@ -610,6 +612,12 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '429': { $ref: '#/components/responses/TooManyAttempts' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Restore the company before restoring the application
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { message: Restore the company first. }
 
   /applications/{application}/history:
     parameters:

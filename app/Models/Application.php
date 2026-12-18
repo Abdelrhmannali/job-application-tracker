@@ -130,7 +130,7 @@ class Application extends Model
     }
 
     /**
-     * Keep the status timeline up to date as the application moves along.
+     * Keep the status timeline and cascaded interview deletes in step.
      */
     protected static function booted(): void
     {
@@ -151,11 +151,21 @@ class Application extends Model
                 return;
             }
 
-            $application->interviews()->delete();
+            $application->interviews()->update([
+                'deleted_at' => $application->deleted_at,
+                'deleted_by_parent' => true,
+            ]);
+        });
+
+        static::restoring(function (Application $application): void {
+            $application->deleted_by_parent = false;
         });
 
         static::restored(function (Application $application): void {
-            $application->interviews()->withTrashed()->restore();
+            $application->interviews()->onlyTrashed()->where('deleted_by_parent', true)->update([
+                'deleted_at' => null,
+                'deleted_by_parent' => false,
+            ]);
         });
     }
 }

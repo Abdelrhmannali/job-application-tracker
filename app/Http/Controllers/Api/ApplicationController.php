@@ -13,6 +13,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ApplicationController extends Controller
@@ -169,7 +170,7 @@ class ApplicationController extends Controller
     {
         $this->authorize('delete', $application);
 
-        $application->delete();
+        DB::transaction(fn () => $application->delete());
 
         return response()->noContent();
     }
@@ -181,7 +182,11 @@ class ApplicationController extends Controller
     {
         $this->authorize('restore', $application);
 
-        $application->restore();
+        DB::transaction(function () use ($application): void {
+            abort_unless($application->company()->exists(), 409, 'Restore the company first.');
+
+            $application->restore();
+        });
 
         return response()->json(['data' => new ApplicationResource($application->load('company'))]);
     }
