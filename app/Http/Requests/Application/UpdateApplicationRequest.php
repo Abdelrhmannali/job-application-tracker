@@ -24,7 +24,7 @@ class UpdateApplicationRequest extends FormRequest
                 'sometimes',
                 'required',
                 'integer',
-                Rule::exists('companies', 'id')->where('user_id', $this->user()->id),
+                Rule::exists('companies', 'id')->where('user_id', $this->user()->id)->withoutTrashed(),
             ],
             'role' => ['sometimes', 'required', 'string', 'max:255'],
             'status' => ['sometimes', 'required', Rule::enum(ApplicationStatus::class)],

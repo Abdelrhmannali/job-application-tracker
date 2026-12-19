@@ -61,6 +61,36 @@ class ApplicationTest extends TestCase
         ])->assertUnprocessable()->assertJsonValidationErrors('company_id');
     }
 
+    public function test_a_new_application_requires_a_company_that_is_not_deleted(): void
+    {
+        $user = User::factory()->create();
+        $company = Company::factory()->for($user)->create();
+        $company->delete();
+        Sanctum::actingAs($user);
+
+        $payload = ['company_id' => $company->id, 'role' => 'Backend Engineer'];
+        $this->postJson('/api/applications', $payload)
+            ->assertUnprocessable()->assertJsonValidationErrors('company_id');
+        $this->assertDatabaseCount('applications', 0);
+
+        $company->restore();
+        $this->postJson('/api/applications', $payload)->assertCreated();
+    }
+
+    public function test_an_application_cannot_be_moved_to_a_deleted_company(): void
+    {
+        $user = User::factory()->create();
+        $active = Company::factory()->for($user)->create();
+        $deleted = Company::factory()->for($user)->create();
+        $application = Application::factory()->for($user)->for($active)->create();
+        $deleted->delete();
+        Sanctum::actingAs($user);
+
+        $this->patchJson("/api/applications/{$application->id}", ['company_id' => $deleted->id])
+            ->assertUnprocessable()->assertJsonValidationErrors('company_id');
+        $this->assertDatabaseHas('applications', ['id' => $application->id, 'company_id' => $active->id]);
+    }
+
     public function test_an_application_rejects_an_unknown_status(): void
     {
         $user = User::factory()->create();

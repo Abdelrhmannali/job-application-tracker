@@ -1000,7 +1000,7 @@ components:
       type: object
       required: [company_id, role]
       properties:
-        company_id: { type: integer, description: Must be one of the user's companies }
+        company_id: { type: integer, description: Must be one of the user's companies and not soft deleted }
         role: { type: string, maxLength: 255 }
         status: { $ref: '#/components/schemas/ApplicationStatus' }
         source: { type: string, maxLength: 100, nullable: true }

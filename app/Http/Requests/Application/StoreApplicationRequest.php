@@ -23,7 +23,7 @@ class StoreApplicationRequest extends FormRequest
             'company_id' => [
                 'required',
                 'integer',
-                Rule::exists('companies', 'id')->where('user_id', $this->user()->id),
+                Rule::exists('companies', 'id')->where('user_id', $this->user()->id)->withoutTrashed(),
             ],
             'role' => ['required', 'string', 'max:255'],
             'status' => ['nullable', Rule::enum(ApplicationStatus::class)],

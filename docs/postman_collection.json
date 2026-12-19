@@ -441,6 +441,7 @@
                 {
                     "name": "Track application",
                     "request": {
+                        "description": "If supplied, company_id must refer to one of your active companies. A deleted company returns 422.",
                         "method": "POST",
                         "header": [
                             {
@@ -489,6 +490,7 @@
                 {
                     "name": "Update application",
                     "request": {
+                        "description": "If supplied, company_id must refer to one of your active companies. A deleted company returns 422.",
                         "method": "PATCH",
                         "header": [
                             {
