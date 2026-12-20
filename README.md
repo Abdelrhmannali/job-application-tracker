@@ -22,7 +22,7 @@ Built with Laravel, token authentication through Sanctum, and a test suite that 
 - **Rate limiting** - 10 attempts per minute per IP on registration and login, 60 requests per minute per user on every authenticated endpoint; the answer is a JSON `429`.
 - **Ownership** - one policy per model (`ApplicationPolicy`, `CompanyPolicy`, `InterviewPolicy`, `SavedFilterPolicy`) decides who may view, update, delete or restore a record, and controllers ask the policy rather than filtering queries by hand. A refusal is rendered as `404`, not `403`, so ids are never confirmed.
 - **Validation** - dedicated form requests with per-field messages, including "salary_min must not be greater than salary_max".
-- **Tests** - 105 feature tests covering auth, CRUD, validation, filtering, follow-ups, saved filters, status history, reminders, soft deletes, rate limiting, docs coverage and cross-user isolation, plus unit tests for the status enum.
+- **Tests** - 107 feature tests covering auth, CRUD, validation, filtering, follow-ups, saved filters, status history, reminders, soft deletes, rate limiting, docs coverage and cross-user isolation, plus unit tests for the status enum.
 - **CI** - GitHub Actions runs the test suite on PHP 8.4, checks code style with Pint, and builds the Docker image.
 - **Docker** - a `Dockerfile` for the app and a `docker-compose.yml` with MySQL 8.4.
 
@@ -194,6 +194,8 @@ An application is returned as:
   }
 }
 ```
+
+To update an application, send only the fields you want to change. For example, `PATCH /api/applications/1` with `{"status":"interview"}` leaves the company and role unchanged. Send `null` to clear nullable fields such as `follow_up_date`. Creating an application still requires both `company_id` and `role`.
 
 ### Exporting to CSV
 

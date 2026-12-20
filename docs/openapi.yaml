@@ -562,15 +562,13 @@ paths:
     patch:
       tags: [Applications]
       summary: Update an application
+      description: Omitted fields stay unchanged. Send null to clear a nullable field.
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              allOf:
-                - $ref: '#/components/schemas/ApplicationInput'
-                - type: object
-                  description: Every field is optional on update; omitted fields stay unchanged.
+            schema: { $ref: '#/components/schemas/ApplicationUpdate' }
+            example: { status: interview }
       responses:
         '200':
           description: Application updated
@@ -997,8 +995,13 @@ components:
         updated_at: { type: string, format: date-time }
 
     ApplicationInput:
+      allOf:
+        - $ref: '#/components/schemas/ApplicationUpdate'
+        - type: object
+          required: [company_id, role]
+
+    ApplicationUpdate:
       type: object
-      required: [company_id, role]
       properties:
         company_id: { type: integer, description: Must be one of the user's companies and not soft deleted }
         role: { type: string, maxLength: 255 }

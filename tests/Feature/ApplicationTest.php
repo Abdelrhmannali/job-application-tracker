@@ -50,6 +50,29 @@ class ApplicationTest extends TestCase
         ]);
     }
 
+    public function test_an_application_status_can_change_without_resending_its_company_or_role(): void
+    {
+        $user = User::factory()->create();
+        $company = Company::factory()->for($user)->create();
+        $application = Application::factory()->for($user)->for($company)->create(['role' => 'Backend Engineer']);
+        Sanctum::actingAs($user);
+
+        $this->patchJson("/api/applications/{$application->id}", ['status' => 'interview'])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'interview')
+            ->assertJsonPath('data.company.id', $company->id)
+            ->assertJsonPath('data.role', 'Backend Engineer');
+    }
+
+    public function test_creating_an_application_requires_the_company_and_role(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->postJson('/api/applications', ['status' => 'interview'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['company_id', 'role']);
+    }
+
     public function test_an_application_requires_a_company_the_user_owns(): void
     {
         $otherCompany = Company::factory()->for(User::factory())->create();
