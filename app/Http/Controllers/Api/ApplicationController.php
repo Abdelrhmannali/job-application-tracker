@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ApplicationController extends Controller
@@ -146,7 +147,26 @@ class ApplicationController extends Controller
     {
         $this->authorize('update', $application);
 
-        $application->update($request->validated());
+        $attributes = $request->validated();
+
+        $application = DB::transaction(function () use ($application, $attributes): Application {
+            $current = Application::query()->whereKey($application->id)->lockForUpdate()->firstOrFail();
+            $current->fill($attributes);
+
+            if ((array_key_exists('salary_min', $attributes) || array_key_exists('salary_max', $attributes))
+                && $current->salary_min !== null && $current->salary_max !== null
+                && $current->salary_min > $current->salary_max) {
+                $field = array_key_exists('salary_min', $attributes) ? 'salary_min' : 'salary_max';
+
+                throw ValidationException::withMessages([
+                    $field => 'The minimum salary must not be greater than the maximum salary.',
+                ]);
+            }
+
+            $current->save();
+
+            return $current;
+        });
 
         return response()->json(['data' => new ApplicationResource($application->load('company'))]);
     }

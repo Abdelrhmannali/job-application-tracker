@@ -562,7 +562,9 @@ paths:
     patch:
       tags: [Applications]
       summary: Update an application
-      description: Omitted fields stay unchanged. Send null to clear a nullable field.
+      description: >-
+        Omitted fields stay unchanged. Send null to clear a nullable field.
+        If only one salary bound changes, the resulting range is checked against the saved bound.
       requestBody:
         required: true
         content:

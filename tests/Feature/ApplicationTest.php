@@ -141,6 +141,41 @@ class ApplicationTest extends TestCase
         ])->assertUnprocessable()->assertJsonValidationErrors('salary_min');
     }
 
+    public function test_partial_salary_updates_cannot_invert_the_stored_range(): void
+    {
+        $user = User::factory()->create();
+        $company = Company::factory()->for($user)->create();
+        $application = Application::factory()->for($user)->for($company)->create([
+            'salary_min' => 60000,
+            'salary_max' => 80000,
+        ]);
+        Sanctum::actingAs($user);
+
+        $url = "/api/applications/{$application->id}";
+        $this->patchJson($url, ['salary_min' => 85000])
+            ->assertUnprocessable()->assertJsonValidationErrors('salary_min');
+        $this->patchJson($url, ['salary_max' => 55000])
+            ->assertUnprocessable()->assertJsonValidationErrors('salary_max');
+        $this->assertDatabaseHas('applications', [
+            'id' => $application->id,
+            'salary_min' => 60000,
+            'salary_max' => 80000,
+        ]);
+
+        $this->patchJson($url, ['salary_min' => 75000])
+            ->assertOk()->assertJsonPath('data.salary.min', 75000)->assertJsonPath('data.salary.max', 80000);
+        $this->patchJson($url, ['salary_min' => null, 'salary_max' => 55000])
+            ->assertOk()->assertJsonPath('data.salary.min', null)->assertJsonPath('data.salary.max', 55000);
+    }
+
+    public function test_salary_validation_does_not_reveal_another_users_saved_salary(): void
+    {
+        $application = Application::factory()->create(['salary_min' => 60000, 'salary_max' => 80000]);
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->patchJson("/api/applications/{$application->id}", ['salary_min' => 85000])->assertNotFound();
+    }
+
     public function test_a_user_only_lists_their_own_applications(): void
     {
         $user = User::factory()->create();

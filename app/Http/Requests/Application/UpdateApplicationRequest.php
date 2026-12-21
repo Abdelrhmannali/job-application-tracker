@@ -3,7 +3,6 @@
 namespace App\Http\Requests\Application;
 
 use App\Enums\ApplicationStatus;
-use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -37,20 +36,6 @@ class UpdateApplicationRequest extends FormRequest
             'applied_at' => ['sometimes', 'nullable', 'date', 'before_or_equal:today'],
             'follow_up_date' => ['sometimes', 'nullable', 'date'],
             'notes' => ['sometimes', 'nullable', 'string', 'max:5000'],
-        ];
-    }
-
-    public function after(): array
-    {
-        return [
-            function (Validator $validator) {
-                $min = $this->input('salary_min');
-                $max = $this->input('salary_max');
-
-                if ($min !== null && $max !== null && (int) $min > (int) $max) {
-                    $validator->errors()->add('salary_min', 'The minimum salary must not be greater than the maximum salary.');
-                }
-            },
         ];
     }
 }

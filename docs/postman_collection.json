@@ -490,7 +490,7 @@
                 {
                     "name": "Update application",
                     "request": {
-                        "description": "Send only the fields you want to change. If supplied, company_id must refer to one of your active companies. A deleted company returns 422.",
+                        "description": "Send only the fields you want to change. A single salary bound is checked against the saved bound. If supplied, company_id must refer to one of your active companies. A deleted company returns 422.",
                         "method": "PATCH",
                         "header": [
                             {
