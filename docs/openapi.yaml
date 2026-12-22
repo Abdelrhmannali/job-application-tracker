@@ -6,7 +6,8 @@ info:
     A REST API for keeping a job search organised: the companies you are
     talking to, the roles you applied for, where each application stands,
     and the interviews you have scheduled. Protected endpoints are scoped
-    to the authenticated user.
+    to the authenticated user. The four PATCH update operations also accept
+    PUT as an alias with the same partial-update behavior.
   license:
     name: MIT
 servers:

@@ -2,70 +2,76 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Tests\TestCase;
 
 class PostmanCollectionTest extends TestCase
 {
-    public function test_the_postman_collection_is_valid_and_covers_every_api_route(): void
+    public function test_the_postman_collection_covers_every_api_method_and_path(): void
     {
         $path = base_path('docs/postman_collection.json');
-
         $this->assertFileExists($path);
 
-        $collection = json_decode((string) file_get_contents($path), true);
-
-        $this->assertIsArray($collection);
+        $collection = json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
         $this->assertSame(
             'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
             $collection['info']['schema'] ?? null
         );
 
-        $urls = $this->collectUrls($collection['item'] ?? []);
+        $routes = Route::getRoutes();
+        $expected = [];
 
-        $routes = collect(Route::getRoutes()->getRoutes())
-            ->map(fn ($route) => $route->uri())
-            ->filter(fn (string $uri) => $uri === 'api' || str_starts_with($uri, 'api/'))
-            ->unique()
-            ->values();
+        foreach ($routes as $route) {
+            $uri = $route->uri();
 
-        $this->assertNotEmpty($routes);
-
-        foreach ($routes as $uri) {
-            $pattern = '#^'.preg_replace('/\\\\{[^}]+\\\\}/', '[0-9]+', preg_quote($uri, '#')).'$#';
-
-            $this->assertTrue(
-                in_array(true, array_map(fn (string $url) => preg_match($pattern, $url) === 1, $urls), true),
-                "docs/postman_collection.json has no request for [{$uri}]"
-            );
-        }
-    }
-
-    /**
-     * Flatten the collection folders into request URLs without the base
-     * variable or query string.
-     *
-     * @param  array<int, array<string, mixed>>  $items
-     * @return array<int, string>
-     */
-    private function collectUrls(array $items): array
-    {
-        $urls = [];
-
-        foreach ($items as $item) {
-            if (isset($item['item']) && is_array($item['item'])) {
-                $urls = array_merge($urls, $this->collectUrls($item['item']));
-
+            if ($uri !== 'api' && ! str_starts_with($uri, 'api/')) {
                 continue;
             }
 
-            $raw = $item['request']['url']['raw'] ?? null;
-
-            if (is_string($raw)) {
-                $urls[] = rtrim(explode('?', (string) preg_replace('#^\{\{base_url\}\}/#', '', $raw))[0], '/');
+            foreach ($route->methods() as $method) {
+                if ($method !== 'HEAD') {
+                    $expected[] = "$method $uri";
+                }
             }
         }
 
-        return $urls;
+        $actual = [];
+        foreach ($this->requests($collection['item']) as $request) {
+            $method = $request['method'];
+            $raw = $request['url']['raw'];
+            $this->assertStringStartsWith('{{base_url}}/api', $raw);
+            $url = substr($raw, strlen('{{base_url}}'));
+
+            try {
+                $route = $routes->match(Request::create($url, $method));
+            } catch (HttpExceptionInterface $exception) {
+                $this->fail("The Postman request [$method $raw] does not match an API route ({$exception->getStatusCode()}).");
+            }
+
+            $actual[] = $method.' '.$route->uri();
+        }
+
+        $this->assertNotEmpty($expected);
+        $missing = array_diff($expected, $actual);
+        $unexpected = array_diff($actual, $expected);
+        $this->assertSame([], array_values($missing), 'Missing Postman requests: '.implode(', ', $missing));
+        $this->assertSame([], array_values($unexpected), 'Unexpected Postman requests: '.implode(', ', $unexpected));
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $items
+     * @return iterable<array{method: string, url: array{raw: string}}>
+     */
+    private function requests(array $items): iterable
+    {
+        foreach ($items as $item) {
+            if (isset($item['item'])) {
+                yield from $this->requests($item['item']);
+            } else {
+                yield $item['request'];
+            }
+        }
     }
 }

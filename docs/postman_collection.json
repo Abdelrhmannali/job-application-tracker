@@ -249,6 +249,21 @@
                                     "key": "per_page",
                                     "value": "15",
                                     "disabled": true
+                                },
+                                {
+                                    "key": "sort",
+                                    "value": "applications_count",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "direction",
+                                    "value": "desc",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1",
+                                    "disabled": true
                                 }
                             ]
                         }
@@ -306,6 +321,38 @@
                     "name": "Update company",
                     "request": {
                         "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"location\": \"Remote\",\n    \"notes\": \"Hiring freeze until March.\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/companies/1",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "companies",
+                                "1"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Update company (PUT alias)",
+                    "request": {
+                        "method": "PUT",
                         "header": [
                             {
                                 "key": "Content-Type",
@@ -433,6 +480,11 @@
                                     "key": "follow_up",
                                     "value": "overdue",
                                     "disabled": true
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1",
+                                    "disabled": true
                                 }
                             ]
                         }
@@ -492,6 +544,39 @@
                     "request": {
                         "description": "Send only the fields you want to change. A single salary bound is checked against the saved bound. If supplied, company_id must refer to one of your active companies. A deleted company returns 422.",
                         "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"status\": \"interview\",\n    \"notes\": \"Recruiter call went well.\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/applications/1",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "applications",
+                                "1"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Update application (PUT alias)",
+                    "request": {
+                        "description": "Send only the fields you want to change. A single salary bound is checked against the saved bound. If supplied, company_id must refer to one of your active companies. A deleted company returns 422.",
+                        "method": "PUT",
                         "header": [
                             {
                                 "key": "Content-Type",
@@ -584,6 +669,21 @@
                                 {
                                     "key": "follow_up",
                                     "value": "overdue",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "company_id",
+                                    "value": "1",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "applied_from",
+                                    "value": "2026-01-01",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "applied_to",
+                                    "value": "2026-12-31",
                                     "disabled": true
                                 }
                             ]
@@ -738,6 +838,38 @@
                     }
                 },
                 {
+                    "name": "Update interview (PUT alias)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"completed\": true,\n    \"notes\": \"Went well, waiting on feedback.\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/interviews/1",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "interviews",
+                                "1"
+                            ]
+                        }
+                    }
+                },
+                {
                     "name": "Delete interview",
                     "request": {
                         "method": "DELETE",
@@ -856,6 +988,38 @@
                     }
                 },
                 {
+                    "name": "Update saved filter (PUT alias)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Interview stage\",\n    \"filters\": {\n        \"status\": \"interview\"\n    }\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/saved-filters/1",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "saved-filters",
+                                "1"
+                            ]
+                        }
+                    }
+                },
+                {
                     "name": "Delete saved filter",
                     "request": {
                         "method": "DELETE",
@@ -886,6 +1050,18 @@
                                 "saved-filters",
                                 "1",
                                 "applications"
+                            ],
+                            "query": [
+                                {
+                                    "key": "per_page",
+                                    "value": "15",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1",
+                                    "disabled": true
+                                }
                             ]
                         }
                     }
