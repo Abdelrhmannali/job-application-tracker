@@ -19,13 +19,30 @@ class InterviewController extends Controller
     /**
      * List the interviews scheduled for an application.
      */
-    public function index(Application $application): AnonymousResourceCollection
+    public function index(Request $request, Application $application): AnonymousResourceCollection
     {
         $this->authorize('view', $application);
 
-        return InterviewResource::collection(
-            $application->interviews()->orderBy('scheduled_at')->get()
-        );
+        $filters = validator($request->query(), [
+            'completed' => ['sometimes', 'boolean'],
+            'scheduled_from' => ['sometimes', 'required', 'date_format:Y-m-d'],
+            'scheduled_to' => [
+                'sometimes',
+                'required',
+                'date_format:Y-m-d',
+                ...($request->query('scheduled_from') !== null ? ['after_or_equal:scheduled_from'] : []),
+            ],
+        ])->validate();
+
+        $interviews = $application->interviews()
+            ->when(isset($filters['completed']), fn ($query) => $query->where('completed', (bool) $filters['completed']))
+            ->when(isset($filters['scheduled_from']), fn ($query) => $query->whereDate('scheduled_at', '>=', $filters['scheduled_from']))
+            ->when(isset($filters['scheduled_to']), fn ($query) => $query->whereDate('scheduled_at', '<=', $filters['scheduled_to']))
+            ->orderBy('scheduled_at')
+            ->orderBy('id')
+            ->get();
+
+        return InterviewResource::collection($interviews);
     }
 
     /**

@@ -647,6 +647,19 @@ paths:
     get:
       tags: [Interviews]
       summary: List the interviews of an application
+      parameters:
+        - name: completed
+          in: query
+          description: Use 0 for incomplete interviews or 1 for completed interviews
+          schema: { type: integer, enum: [0, 1] }
+        - name: scheduled_from
+          in: query
+          description: Include interviews scheduled on or after this date in the app's timezone
+          schema: { type: string, format: date }
+        - name: scheduled_to
+          in: query
+          description: Include interviews scheduled on or before this date in the app's timezone. Must not precede scheduled_from.
+          schema: { type: string, format: date }
       responses:
         '200':
           description: The application's interviews, earliest first
@@ -661,6 +674,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '429': { $ref: '#/components/responses/TooManyAttempts' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
     post:
       tags: [Interviews]
       summary: Schedule an interview

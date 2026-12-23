@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Application;
 use App\Models\Company;
+use App\Models\Interview;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -77,6 +78,39 @@ class InterviewTest extends TestCase
         $response = $this->getJson("/api/applications/{$application->id}/interviews")->assertOk();
 
         $this->assertSame(['phone', 'hr'], array_column($response->json('data'), 'type'));
+    }
+
+    public function test_interviews_can_be_filtered_by_completion_and_inclusive_dates(): void
+    {
+        $user = User::factory()->create();
+        $application = Application::factory()->for($user)->create();
+        $earliest = Interview::factory()->for($application)->create(['scheduled_at' => '2026-12-02 00:00:00', 'completed' => false]);
+        $latest = Interview::factory()->for($application)->create(['scheduled_at' => '2026-12-04 23:59:59', 'completed' => false]);
+        $completed = Interview::factory()->for($application)->create(['scheduled_at' => '2026-12-03 12:00:00', 'completed' => true]);
+        Interview::factory()->for($application)->create(['scheduled_at' => '2026-12-05 00:00:00', 'completed' => false]);
+        Interview::factory()->for($application)->create(['scheduled_at' => '2026-12-01 23:59:59', 'completed' => false]);
+        Interview::factory()->create(['scheduled_at' => '2026-12-03 09:00:00', 'completed' => false]);
+        Sanctum::actingAs($user);
+
+        $url = "/api/applications/{$application->id}/interviews";
+        $response = $this->getJson($url.'?completed=0&scheduled_from=2026-12-02&scheduled_to=2026-12-04')->assertOk();
+        $this->assertSame([$earliest->id, $latest->id], array_column($response->json('data'), 'id'));
+
+        $this->getJson($url.'?completed=1&scheduled_to=2026-12-04')->assertOk()
+            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $completed->id);
+    }
+
+    public function test_invalid_interview_filters_return_validation_errors(): void
+    {
+        $user = User::factory()->create();
+        $application = Application::factory()->for($user)->create();
+        Sanctum::actingAs($user);
+
+        $url = "/api/applications/{$application->id}/interviews";
+        $this->getJson($url.'?completed=maybe&scheduled_from=2026-02-30')
+            ->assertUnprocessable()->assertJsonValidationErrors(['completed', 'scheduled_from']);
+        $this->getJson($url.'?scheduled_from=2026-12-04&scheduled_to=2026-12-02')
+            ->assertUnprocessable()->assertJsonValidationErrors('scheduled_to');
     }
 
     public function test_a_user_can_mark_an_interview_as_completed(): void

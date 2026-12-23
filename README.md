@@ -22,7 +22,7 @@ Built with Laravel, token authentication through Sanctum, and a test suite that 
 - **Rate limiting** - 10 attempts per minute per IP on registration and login, 60 requests per minute per user on every authenticated endpoint; the answer is a JSON `429`.
 - **Ownership** - one policy per model (`ApplicationPolicy`, `CompanyPolicy`, `InterviewPolicy`, `SavedFilterPolicy`) decides who may view, update, delete or restore a record, and controllers ask the policy rather than filtering queries by hand. A refusal is rendered as `404`, not `403`, so ids are never confirmed.
 - **Validation** - dedicated form requests with per-field messages, including "salary_min must not be greater than salary_max".
-- **Tests** - 109 feature tests covering auth, CRUD, validation, filtering, follow-ups, saved filters, status history, reminders, soft deletes, rate limiting, docs coverage and cross-user isolation, plus unit tests for the status enum.
+- **Tests** - 111 feature tests covering auth, CRUD, validation, filtering, follow-ups, saved filters, status history, reminders, soft deletes, rate limiting, docs coverage and cross-user isolation, plus unit tests for the status enum.
 - **CI** - GitHub Actions runs the test suite on PHP 8.4, checks code style with Pint, and builds the Docker image.
 - **Docker** - a `Dockerfile` for the app and a `docker-compose.yml` with MySQL 8.4.
 
@@ -92,7 +92,7 @@ All endpoints are prefixed with `/api`. Authenticated endpoints expect `Authoriz
 | PATCH | `/api/applications/{id}` | Update an application | Yes |
 | DELETE | `/api/applications/{id}` | Soft delete an application with its interviews | Yes |
 | POST | `/api/applications/{id}/restore` | Restore a soft-deleted application with its interviews | Yes |
-| GET | `/api/applications/{id}/interviews` | List the interviews of an application | Yes |
+| GET | `/api/applications/{id}/interviews` | List the interviews of an application (filter by completion and scheduled date) | Yes |
 | POST | `/api/applications/{id}/interviews` | Schedule an interview | Yes |
 | GET | `/api/applications/export` | Download the filtered applications as a CSV file | Yes |
 | GET | `/api/applications/{id}/history` | Status timeline of an application, oldest first | Yes |
@@ -240,6 +240,8 @@ curl -X POST http://localhost:8000/api/applications/1/interviews \
 ```
 
 Interview types are `phone`, `technical`, `onsite`, `hr` and `other`. Mark one as done with `PATCH /api/interviews/{id}` and `{"completed": true}`.
+
+Use `GET /api/applications/{id}/interviews?completed=0&scheduled_from=2026-12-01&scheduled_to=2026-12-31` to list incomplete interviews in a date range. Use `completed=1` for completed interviews. Either date is optional; both boundaries are inclusive in the app's timezone.
 
 ### Filtering, sorting and pagination
 

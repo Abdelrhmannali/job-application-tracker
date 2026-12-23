@@ -727,6 +727,23 @@
                                 "applications",
                                 "1",
                                 "interviews"
+                            ],
+                            "query": [
+                                {
+                                    "key": "completed",
+                                    "value": "0",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "scheduled_from",
+                                    "value": "2026-12-01",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "scheduled_to",
+                                    "value": "2026-12-31",
+                                    "disabled": true
+                                }
                             ]
                         }
                     }
