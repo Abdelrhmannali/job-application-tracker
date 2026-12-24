@@ -4,13 +4,13 @@ namespace App\Http\Controllers\Api;
 
 use App\Enums\ApplicationStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Application\ListApplicationsRequest;
 use App\Http\Requests\Application\StoreApplicationRequest;
 use App\Http\Requests\Application\UpdateApplicationRequest;
 use App\Http\Resources\ApplicationResource;
 use App\Http\Resources\ApplicationStatusChangeResource;
 use App\Models\Application;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
@@ -20,24 +20,18 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class ApplicationController extends Controller
 {
     /**
-     * Columns the listing can be sorted by.
-     */
-    private const SORTABLE = ['applied_at', 'follow_up_date', 'created_at', 'role', 'status', 'salary_min', 'salary_max'];
-
-    /**
      * List the applications of the authenticated user.
      */
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(ListApplicationsRequest $request): AnonymousResourceCollection
     {
-        $sort = $request->string('sort')->toString();
-        $sort = in_array($sort, self::SORTABLE, true) ? $sort : 'created_at';
-        $direction = $request->string('direction')->toString() === 'asc' ? 'asc' : 'desc';
+        $sort = $request->sort();
+        $sort = in_array($sort, ListApplicationsRequest::SORTABLE, true) ? $sort : 'created_at';
 
         $applications = $request->user()->applications()
             ->with('company')
             ->withCount('interviews')
-            ->filter($this->filtersFrom($request))
-            ->orderBy($sort, $direction)
+            ->filter($request->filters())
+            ->orderBy($sort, $request->direction())
             ->orderByDesc('id')
             ->paginate(min(max($request->integer('per_page', 15), 1), 100))
             ->withQueryString();
@@ -48,12 +42,12 @@ class ApplicationController extends Controller
     /**
      * Download the applications that match the current filters as a CSV file.
      */
-    public function export(Request $request): StreamedResponse
+    public function export(ListApplicationsRequest $request): StreamedResponse
     {
         $applications = $request->user()->applications()
             ->with('company')
             ->withCount('interviews')
-            ->filter($this->filtersFrom($request))
+            ->filter($request->filters())
             ->orderByDesc('applied_at')
             ->orderByDesc('id');
 
@@ -209,20 +203,5 @@ class ApplicationController extends Controller
         });
 
         return response()->json(['data' => new ApplicationResource($application->load('company'))]);
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function filtersFrom(Request $request): array
-    {
-        return [
-            'status' => $request->input('status'),
-            'company_id' => $request->input('company_id'),
-            'applied_from' => $request->input('applied_from'),
-            'applied_to' => $request->input('applied_to'),
-            'follow_up' => $request->input('follow_up'),
-            'search' => $request->input('search'),
-        ];
     }
 }

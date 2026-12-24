@@ -1,0 +1,69 @@
+<?php
+
+namespace App\Http\Requests\Application;
+
+use App\Enums\ApplicationStatus;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class ListApplicationsRequest extends FormRequest
+{
+    /**
+     * Columns the listing can be sorted by.
+     */
+    public const SORTABLE = ['applied_at', 'follow_up_date', 'created_at', 'role', 'status', 'salary_min', 'salary_max'];
+
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        return [
+            'status' => ['nullable', Rule::enum(ApplicationStatus::class)],
+            'company_id' => ['nullable', 'integer', 'min:1'],
+            'applied_from' => ['nullable', 'date'],
+            'applied_to' => ['nullable', 'date'],
+            'follow_up' => ['nullable', Rule::in(['due', 'overdue'])],
+            'search' => ['nullable', 'string', 'max:255'],
+            'sort' => ['nullable', Rule::in(self::SORTABLE)],
+            'direction' => ['nullable', Rule::in(['asc', 'desc'])],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'follow_up.in' => 'The follow_up filter must be either due or overdue.',
+            'sort.in' => 'The sort column must be one of: '.implode(', ', self::SORTABLE).'.',
+            'direction.in' => 'The direction must be either asc or desc.',
+        ];
+    }
+
+    /**
+     * The validated filters shared by the listing and the CSV export.
+     *
+     * @return array<string, mixed>
+     */
+    public function filters(): array
+    {
+        return $this->safe()->only(['status', 'company_id', 'applied_from', 'applied_to', 'follow_up', 'search']);
+    }
+
+    public function sort(): string
+    {
+        return $this->string('sort')->toString() ?: 'created_at';
+    }
+
+    public function direction(): string
+    {
+        return $this->string('direction')->toString() === 'asc' ? 'asc' : 'desc';
+    }
+}

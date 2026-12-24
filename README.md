@@ -13,7 +13,7 @@ Built with Laravel, token authentication through Sanctum, and a test suite that 
 - **Applications** - role, status, source, job URL, location, salary range, application date, follow-up date and notes. Deleting a company deletes its applications.
 - **Status pipeline** - `applied` → `screening` → `interview` → `offer`, or `rejected` / `withdrawn` when an application leaves the pipeline.
 - **Interviews** - scheduled per application with a type (phone, technical, on-site, HR, other), duration, location and a `completed` flag.
-- **Filtering and sorting** - filter applications by status or company, spot follow-ups due today or already overdue with `follow_up=due|overdue`, search across role and company name, sort by date, follow-up, role, status or salary; companies sort by name, recency or application count. Everything paginates with a configurable page size.
+- **Filtering and sorting** - filter applications by status or company, spot follow-ups due today or already overdue with `follow_up=due|overdue`, search across role and company name, sort by date, follow-up, role, status or salary; companies sort by name, recency or application count. Everything paginates with a configurable page size. A filter value, sort column or direction outside the accepted set is rejected with a `422` instead of being ignored, and an empty value such as `?follow_up=` means no filter.
 - **Saved filters** - store a named set of application filters once, then re-run it against `/api/saved-filters/{id}/applications` instead of rebuilding the query string.
 - **Status timeline** - every application keeps a history of the statuses it has been through, written automatically on create and on each status change.
 - **Interview reminders** - an `interviews:remind` command emails the owner about interviews coming up, once per interview, so a date does not slip past unnoticed.
@@ -21,8 +21,8 @@ Built with Laravel, token authentication through Sanctum, and a test suite that 
 - **Soft deletes** - deleting a company, application or interview keeps the row and hides it from every listing, lookup and export. Deleting a company or application also deletes its active children. Restore only brings back children deleted by that cascade, so separately deleted records stay in the trash.
 - **Rate limiting** - 10 attempts per minute per IP on registration and login, 60 requests per minute per user on every authenticated endpoint; the answer is a JSON `429`.
 - **Ownership** - one policy per model (`ApplicationPolicy`, `CompanyPolicy`, `InterviewPolicy`, `SavedFilterPolicy`) decides who may view, update, delete or restore a record, and controllers ask the policy rather than filtering queries by hand. A refusal is rendered as `404`, not `403`, so ids are never confirmed.
-- **Validation** - dedicated form requests with per-field messages, including "salary_min must not be greater than salary_max".
-- **Tests** - 111 feature tests covering auth, CRUD, validation, filtering, follow-ups, saved filters, status history, reminders, soft deletes, rate limiting, docs coverage and cross-user isolation, plus unit tests for the status enum.
+- **Validation** - dedicated form requests with per-field messages, including "salary_min must not be greater than salary_max". The application list and CSV export share one form request, so both reject an unknown status, company, date, follow-up, search, sort or direction value the same way.
+- **Tests** - 119 feature tests covering auth, CRUD, validation, filtering and filter validation, follow-ups, saved filters, status history, reminders, soft deletes, rate limiting, docs coverage and cross-user isolation, plus unit tests for the status enum.
 - **CI** - GitHub Actions runs the test suite on PHP 8.4, checks code style with Pint, and builds the Docker image.
 - **Docker** - a `Dockerfile` for the app and a `docker-compose.yml` with MySQL 8.4.
 
@@ -249,15 +249,19 @@ Use `GET /api/applications/{id}/interviews?completed=0&scheduled_from=2026-12-01
 | --- | --- | --- |
 | `status` | applications | `?status=interview` |
 | `company_id` | applications | `?company_id=3` |
+| `applied_from`, `applied_to` | applications | `?applied_from=2026-12-01&applied_to=2026-12-31` |
+| `follow_up` | applications | `?follow_up=overdue` (`due` or `overdue`) |
 | `search` | applications, companies | `?search=platform` |
-| `sort` | applications | `?sort=applied_at&direction=asc` |
+| `sort`, `direction` | applications | `?sort=applied_at&direction=asc` |
 | `per_page` | all lists | `?per_page=50` (max 100) |
 
 Paginated responses carry `data`, `links` and `meta` (`current_page`, `last_page`, `per_page`, `total`).
 
+The list and the CSV export validate their filters instead of ignoring what they do not understand. An unknown `status`, a non-numeric `company_id`, an unparsable date, a `follow_up` other than `due` or `overdue`, an unknown `sort` column or a `direction` other than `asc` or `desc` answers `422` with the offending field in `errors`. An empty value such as `?follow_up=` counts as no filter.
+
 ### Saved filters
 
-A saved filter is a name plus the same filters `/api/applications` accepts: `status`, `company_id`, `search`, `applied_from` and `applied_to`. Names are unique per user, and an unknown filter key is rejected.
+A saved filter is a name plus the same filters `/api/applications` accepts: `status`, `company_id`, `search`, `applied_from`, `applied_to` and `follow_up`. Names are unique per user, and an unknown filter key is rejected.
 
 ```bash
 # Save the filter once

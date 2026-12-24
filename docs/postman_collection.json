@@ -425,6 +425,7 @@
                 {
                     "name": "List applications",
                     "request": {
+                        "description": "Every filter, sort column and direction is validated: an unknown value answers 422 with the offending field in errors, and an empty value counts as no filter.",
                         "method": "GET",
                         "url": {
                             "raw": "{{base_url}}/api/applications",
@@ -644,6 +645,7 @@
                 {
                     "name": "Export applications (CSV)",
                     "request": {
+                        "description": "Takes the same validated filters as the list, so an unknown filter value answers 422 instead of being ignored.",
                         "method": "GET",
                         "url": {
                             "raw": "{{base_url}}/api/applications/export",

@@ -339,6 +339,11 @@ paths:
     get:
       tags: [Applications]
       summary: List applications (filter, search, sort, paginate)
+      description: >-
+        Filter, search, sort and paginate the applications of the current user.
+        A filter, sort column or direction outside the accepted values is
+        rejected with a 422 instead of being silently ignored. An empty value
+        such as `?follow_up=` counts as no filter.
       parameters:
         - name: status
           in: query
@@ -435,6 +440,7 @@ paths:
                   total: 1
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '429': { $ref: '#/components/responses/TooManyAttempts' }
+        '422': { $ref: '#/components/responses/ValidationError' }
     post:
       tags: [Applications]
       summary: Track a new application
@@ -460,6 +466,10 @@ paths:
     get:
       tags: [Applications]
       summary: Download the filtered applications as a CSV file
+      description: >-
+        Streams the same filtered list as the listing endpoint. The filters are
+        validated the same way, so an unknown filter value is rejected with a
+        422 rather than ignored.
       parameters:
         - name: status
           in: query
@@ -496,6 +506,7 @@ paths:
               schema: { type: string }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '429': { $ref: '#/components/responses/TooManyAttempts' }
+        '422': { $ref: '#/components/responses/ValidationError' }
 
   /applications/{application}:
     parameters:
