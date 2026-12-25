@@ -132,17 +132,4 @@ class CompanyTest extends TestCase
         $response->assertOk();
         $this->assertSame([$busy->id, $quiet->id], array_column($response->json('data'), 'id'));
     }
-
-    public function test_company_sorting_falls_back_to_name_for_unknown_columns(): void
-    {
-        $user = User::factory()->create();
-        Company::factory()->for($user)->create(['name' => 'Zebra Inc']);
-        Company::factory()->for($user)->create(['name' => 'Acme Corp']);
-        Sanctum::actingAs($user);
-
-        $response = $this->getJson('/api/companies?sort=id&direction=desc');
-
-        $response->assertOk();
-        $this->assertSame(['Zebra Inc', 'Acme Corp'], array_column($response->json('data'), 'name'));
-    }
 }

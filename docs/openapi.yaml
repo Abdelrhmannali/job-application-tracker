@@ -167,6 +167,10 @@ paths:
     get:
       tags: [Companies]
       summary: List companies (search, sort, paginate)
+      description: >-
+        Lists the companies of the current user. The search term is capped at
+        255 characters, and a sort column or direction outside the accepted
+        values is rejected with a 422 instead of falling back to another order.
       parameters:
         - name: search
           in: query
@@ -233,6 +237,7 @@ paths:
                   total: 1
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '429': { $ref: '#/components/responses/TooManyAttempts' }
+        '422': { $ref: '#/components/responses/ValidationError' }
     post:
       tags: [Companies]
       summary: Create a company

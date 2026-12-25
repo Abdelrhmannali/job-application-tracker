@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Company\ListCompaniesRequest;
 use App\Http\Requests\Company\StoreCompanyRequest;
 use App\Http\Requests\Company\UpdateCompanyRequest;
 use App\Http\Resources\CompanyResource;
@@ -16,18 +17,12 @@ use Illuminate\Support\Facades\DB;
 class CompanyController extends Controller
 {
     /**
-     * Columns the listing can be sorted by.
-     */
-    private const SORTABLE = ['name', 'created_at', 'applications_count'];
-
-    /**
      * List the companies of the authenticated user.
      */
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(ListCompaniesRequest $request): AnonymousResourceCollection
     {
-        $sort = $request->string('sort')->toString();
-        $sort = in_array($sort, self::SORTABLE, true) ? $sort : 'name';
-        $direction = $request->string('direction')->toString() === 'desc' ? 'desc' : 'asc';
+        $sort = $request->sort();
+        $sort = in_array($sort, ListCompaniesRequest::SORTABLE, true) ? $sort : 'name';
 
         $companies = $request->user()->companies()
             ->withCount('applications')
@@ -36,7 +31,7 @@ class CompanyController extends Controller
 
                 $query->where('name', 'like', $term);
             })
-            ->orderBy($sort, $direction)
+            ->orderBy($sort, $request->direction())
             ->orderBy('id')
             ->paginate($this->perPage($request))
             ->withQueryString();

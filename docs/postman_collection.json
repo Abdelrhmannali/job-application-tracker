@@ -229,6 +229,7 @@
                 {
                     "name": "List companies",
                     "request": {
+                        "description": "Search is capped at 255 characters; an unknown sort column or direction answers 422.",
                         "method": "GET",
                         "url": {
                             "raw": "{{base_url}}/api/companies",
