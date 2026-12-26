@@ -9,7 +9,6 @@ use App\Http\Requests\Company\UpdateCompanyRequest;
 use App\Http\Resources\CompanyResource;
 use App\Models\Company;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
@@ -33,7 +32,7 @@ class CompanyController extends Controller
             })
             ->orderBy($sort, $request->direction())
             ->orderBy('id')
-            ->paginate($this->perPage($request))
+            ->paginate($request->perPage())
             ->withQueryString();
 
         return CompanyResource::collection($companies);
@@ -93,10 +92,5 @@ class CompanyController extends Controller
         DB::transaction(fn () => $company->restore());
 
         return response()->json(['data' => new CompanyResource($company->loadCount('applications'))]);
-    }
-
-    private function perPage(Request $request): int
-    {
-        return min(max($request->integer('per_page', 15), 1), 100);
     }
 }

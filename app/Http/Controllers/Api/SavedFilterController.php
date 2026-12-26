@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\SavedFilter\ListSavedFilterApplicationsRequest;
 use App\Http\Requests\SavedFilter\StoreSavedFilterRequest;
 use App\Http\Requests\SavedFilter\UpdateSavedFilterRequest;
 use App\Http\Resources\ApplicationResource;
@@ -72,7 +73,7 @@ class SavedFilterController extends Controller
     /**
      * List the applications that match a saved filter.
      */
-    public function applications(Request $request, SavedFilter $savedFilter): AnonymousResourceCollection
+    public function applications(ListSavedFilterApplicationsRequest $request, SavedFilter $savedFilter): AnonymousResourceCollection
     {
         $this->authorize('view', $savedFilter);
 
@@ -82,7 +83,7 @@ class SavedFilterController extends Controller
             ->filter($savedFilter->filters ?? [])
             ->orderByDesc('applied_at')
             ->orderByDesc('id')
-            ->paginate(min(max($request->integer('per_page', 15), 1), 100))
+            ->paginate($request->perPage())
             ->withQueryString();
 
         return ApplicationResource::collection($applications);

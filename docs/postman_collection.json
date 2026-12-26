@@ -229,7 +229,7 @@
                 {
                     "name": "List companies",
                     "request": {
-                        "description": "Search is capped at 255 characters; an unknown sort column or direction answers 422.",
+                        "description": "Search is capped at 255 characters, per_page must be 1-100, and an unknown sort column or direction answers 422.",
                         "method": "GET",
                         "url": {
                             "raw": "{{base_url}}/api/companies",
@@ -426,7 +426,7 @@
                 {
                     "name": "List applications",
                     "request": {
-                        "description": "Every filter, sort column and direction is validated: an unknown value answers 422 with the offending field in errors, and an empty value counts as no filter.",
+                        "description": "Every filter, sort column, direction and the page size are validated: an unknown value answers 422 with the offending field in errors, and an empty value counts as no filter.",
                         "method": "GET",
                         "url": {
                             "raw": "{{base_url}}/api/applications",
@@ -1059,6 +1059,7 @@
                 {
                     "name": "Run saved filter",
                     "request": {
+                        "description": "per_page must be a whole number from 1 to 100; anything else answers 422.",
                         "method": "GET",
                         "url": {
                             "raw": "{{base_url}}/api/saved-filters/1/applications",

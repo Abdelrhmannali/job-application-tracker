@@ -2,11 +2,14 @@
 
 namespace App\Http\Requests\Company;
 
+use App\Http\Requests\Concerns\ValidatesPerPage;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class ListCompaniesRequest extends FormRequest
 {
+    use ValidatesPerPage;
+
     /**
      * Columns the listing can be sorted by.
      */
@@ -26,6 +29,7 @@ class ListCompaniesRequest extends FormRequest
             'search' => ['nullable', 'string', 'max:255'],
             'sort' => ['nullable', Rule::in(self::SORTABLE)],
             'direction' => ['nullable', Rule::in(['asc', 'desc'])],
+            'per_page' => $this->perPageRules(),
         ];
     }
 

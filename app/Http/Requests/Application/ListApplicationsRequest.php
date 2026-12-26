@@ -3,11 +3,14 @@
 namespace App\Http\Requests\Application;
 
 use App\Enums\ApplicationStatus;
+use App\Http\Requests\Concerns\ValidatesPerPage;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class ListApplicationsRequest extends FormRequest
 {
+    use ValidatesPerPage;
+
     /**
      * Columns the listing can be sorted by.
      */
@@ -32,6 +35,7 @@ class ListApplicationsRequest extends FormRequest
             'search' => ['nullable', 'string', 'max:255'],
             'sort' => ['nullable', Rule::in(self::SORTABLE)],
             'direction' => ['nullable', Rule::in(['asc', 'desc'])],
+            'per_page' => $this->perPageRules(),
         ];
     }
 

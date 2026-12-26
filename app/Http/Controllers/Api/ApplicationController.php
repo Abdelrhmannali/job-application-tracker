@@ -33,7 +33,7 @@ class ApplicationController extends Controller
             ->filter($request->filters())
             ->orderBy($sort, $request->direction())
             ->orderByDesc('id')
-            ->paginate(min(max($request->integer('per_page', 15), 1), 100))
+            ->paginate($request->perPage())
             ->withQueryString();
 
         return ApplicationResource::collection($applications);
