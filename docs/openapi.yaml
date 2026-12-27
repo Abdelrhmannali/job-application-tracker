@@ -668,15 +668,15 @@ paths:
       parameters:
         - name: completed
           in: query
-          description: Use 0 for incomplete interviews or 1 for completed interviews
+          description: Use 0 for incomplete interviews or 1 for completed interviews. An empty value means no filter.
           schema: { type: integer, enum: [0, 1] }
         - name: scheduled_from
           in: query
-          description: Include interviews scheduled on or after this date in the app's timezone
+          description: Include interviews scheduled on or after this date in the app's timezone. Uses YYYY-MM-DD; an empty value means no filter.
           schema: { type: string, format: date }
         - name: scheduled_to
           in: query
-          description: Include interviews scheduled on or before this date in the app's timezone. Must not precede scheduled_from.
+          description: Include interviews scheduled on or before this date in the app's timezone. Uses YYYY-MM-DD, must not precede scheduled_from, and an empty value means no filter.
           schema: { type: string, format: date }
       responses:
         '200':
@@ -722,7 +722,7 @@ paths:
       parameters:
         - name: days
           in: query
-          description: Only include interviews within this many days from now
+          description: Only include interviews within this many days from now. Must be a whole number from 1 to 365; anything else is rejected with a 422 instead of being clamped.
           schema: { type: integer, minimum: 1, maximum: 365 }
       responses:
         '200':
@@ -755,6 +755,7 @@ paths:
                   updated_at: '2026-12-14T11:32:05+00:00'
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '429': { $ref: '#/components/responses/TooManyAttempts' }
+        '422': { $ref: '#/components/responses/ValidationError' }
 
   /interviews/{interview}:
     parameters:

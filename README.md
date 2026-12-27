@@ -21,8 +21,8 @@ Built with Laravel, token authentication through Sanctum, and a test suite that 
 - **Soft deletes** - deleting a company, application or interview keeps the row and hides it from every listing, lookup and export. Deleting a company or application also deletes its active children. Restore only brings back children deleted by that cascade, so separately deleted records stay in the trash.
 - **Rate limiting** - 10 attempts per minute per IP on registration and login, 60 requests per minute per user on every authenticated endpoint; the answer is a JSON `429`.
 - **Ownership** - one policy per model (`ApplicationPolicy`, `CompanyPolicy`, `InterviewPolicy`, `SavedFilterPolicy`) decides who may view, update, delete or restore a record, and controllers ask the policy rather than filtering queries by hand. A refusal is rendered as `404`, not `403`, so ids are never confirmed.
-- **Validation** - dedicated form requests with per-field messages, including "salary_min must not be greater than salary_max". The application list and CSV export share one form request, the company list has its own, and a shared rule validates the page size on every paginated list, so each list rejects an unknown filter, sort, direction or page size the same way.
-- **Tests** - 128 feature tests covering auth, CRUD, validation, filtering and filter validation, pagination limits, follow-ups, saved filters, status history, reminders, soft deletes, rate limiting, docs coverage and cross-user isolation, plus unit tests for the status enum.
+- **Validation** - dedicated form requests with per-field messages, including "salary_min must not be greater than salary_max". Every query input is validated the same way: the application list and CSV export share one form request, the company list has its own, a shared rule checks the page size on every paginated list, and the interview lists validate their completion, date and day-window filters. Nothing is silently ignored or clamped.
+- **Tests** - 134 feature tests covering auth, CRUD, validation, filtering and filter validation, pagination limits, follow-ups, saved filters, status history, reminders, soft deletes, rate limiting, docs coverage and cross-user isolation, plus unit tests for the status enum.
 - **CI** - GitHub Actions runs the test suite on PHP 8.4, checks code style with Pint, and builds the Docker image.
 - **Docker** - a `Dockerfile` for the app and a `docker-compose.yml` with MySQL 8.4.
 
@@ -96,7 +96,7 @@ All endpoints are prefixed with `/api`. Authenticated endpoints expect `Authoriz
 | POST | `/api/applications/{id}/interviews` | Schedule an interview | Yes |
 | GET | `/api/applications/export` | Download the filtered applications as a CSV file | Yes |
 | GET | `/api/applications/{id}/history` | Status timeline of an application, oldest first | Yes |
-| GET | `/api/interviews/upcoming` | Upcoming incomplete interviews across all applications, soonest first (optional `?days=N` window) | Yes |
+| GET | `/api/interviews/upcoming` | Upcoming incomplete interviews across all applications, soonest first (optional `?days=N` window, 1-365) | Yes |
 | GET | `/api/interviews/{id}` | Show an interview | Yes |
 | PATCH | `/api/interviews/{id}` | Update or complete an interview | Yes |
 | DELETE | `/api/interviews/{id}` | Soft delete an interview | Yes |
@@ -241,7 +241,7 @@ curl -X POST http://localhost:8000/api/applications/1/interviews \
 
 Interview types are `phone`, `technical`, `onsite`, `hr` and `other`. Mark one as done with `PATCH /api/interviews/{id}` and `{"completed": true}`.
 
-Use `GET /api/applications/{id}/interviews?completed=0&scheduled_from=2026-12-01&scheduled_to=2026-12-31` to list incomplete interviews in a date range. Use `completed=1` for completed interviews. Either date is optional; both boundaries are inclusive in the app's timezone.
+Use `GET /api/applications/{id}/interviews?completed=0&scheduled_from=2026-12-01&scheduled_to=2026-12-31` to list incomplete interviews in a date range. Use `completed=1` for completed interviews. Either date is optional; both boundaries are inclusive in the app's timezone. Dates use `YYYY-MM-DD`, `scheduled_to` must not precede `scheduled_from`, and an empty value such as `?scheduled_from=` means no filter. The upcoming list takes `?days=N`, a whole number from 1 to 365; anything else answers `422` instead of being clamped to the nearest bound.
 
 ### Filtering, sorting and pagination
 

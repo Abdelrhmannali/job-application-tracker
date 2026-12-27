@@ -719,6 +719,7 @@
                 {
                     "name": "List interviews of an application",
                     "request": {
+                        "description": "completed takes 0 or 1, the dates use YYYY-MM-DD, scheduled_to must not precede scheduled_from, and an empty value means no filter.",
                         "method": "GET",
                         "url": {
                             "raw": "{{base_url}}/api/applications/1/interviews",
@@ -787,6 +788,7 @@
                 {
                     "name": "Upcoming interviews",
                     "request": {
+                        "description": "days must be a whole number from 1 to 365; anything else answers 422.",
                         "method": "GET",
                         "url": {
                             "raw": "{{base_url}}/api/interviews/upcoming",
