@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 
 #[Fillable([
     'company_id',
@@ -64,16 +65,17 @@ class Application extends Model
                 $query->where('company_id', (int) $filters['company_id']);
             })
             ->when(filled($filters['applied_from'] ?? null), function (Builder $query) use ($filters) {
-                $query->whereDate('applied_at', '>=', $filters['applied_from']);
+                $query->where('applied_at', '>=', Carbon::parse($filters['applied_from'])->startOfDay());
             })
             ->when(filled($filters['applied_to'] ?? null), function (Builder $query) use ($filters) {
-                $query->whereDate('applied_at', '<=', $filters['applied_to']);
+                $query->where('applied_at', '<', Carbon::parse($filters['applied_to'])->addDay()->startOfDay());
             })
             ->when(filled($filters['follow_up'] ?? null), function (Builder $query) use ($filters) {
                 if ($filters['follow_up'] === 'due') {
-                    $query->whereDate('follow_up_date', today());
+                    $query->where('follow_up_date', '>=', today()->startOfDay())
+                        ->where('follow_up_date', '<', today()->addDay()->startOfDay());
                 } elseif ($filters['follow_up'] === 'overdue') {
-                    $query->whereDate('follow_up_date', '<', today());
+                    $query->where('follow_up_date', '<', today()->startOfDay());
                 }
             })
             ->when(filled($filters['search'] ?? null), function (Builder $query) use ($filters) {

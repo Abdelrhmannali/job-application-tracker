@@ -359,11 +359,11 @@ paths:
           schema: { type: integer }
         - name: applied_from
           in: query
-          description: Only applications applied on or after this date
+          description: Only applications applied on or after this date, as YYYY-MM-DD
           schema: { type: string, format: date }
         - name: applied_to
           in: query
-          description: Only applications applied on or before this date
+          description: Only applications applied on or before this date, as YYYY-MM-DD
           schema: { type: string, format: date }
         - name: follow_up
           in: query

@@ -14,6 +14,7 @@ use App\Models\Interview;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Carbon;
 
 class InterviewController extends Controller
 {
@@ -28,8 +29,8 @@ class InterviewController extends Controller
 
         $interviews = $application->interviews()
             ->when($request->completed() !== null, fn ($query) => $query->where('completed', $request->completed()))
-            ->when(isset($filters['scheduled_from']), fn ($query) => $query->whereDate('scheduled_at', '>=', $filters['scheduled_from']))
-            ->when(isset($filters['scheduled_to']), fn ($query) => $query->whereDate('scheduled_at', '<=', $filters['scheduled_to']))
+            ->when(isset($filters['scheduled_from']), fn ($query) => $query->where('scheduled_at', '>=', Carbon::parse($filters['scheduled_from'])->startOfDay()))
+            ->when(isset($filters['scheduled_to']), fn ($query) => $query->where('scheduled_at', '<', Carbon::parse($filters['scheduled_to'])->addDay()->startOfDay()))
             ->orderBy('scheduled_at')
             ->orderBy('id')
             ->get();

@@ -29,8 +29,8 @@ class ListApplicationsRequest extends FormRequest
         return [
             'status' => ['nullable', Rule::enum(ApplicationStatus::class)],
             'company_id' => ['nullable', 'integer', 'min:1'],
-            'applied_from' => ['nullable', 'date'],
-            'applied_to' => ['nullable', 'date'],
+            'applied_from' => ['nullable', 'date_format:Y-m-d'],
+            'applied_to' => ['nullable', 'date_format:Y-m-d'],
             'follow_up' => ['nullable', Rule::in(['due', 'overdue'])],
             'search' => ['nullable', 'string', 'max:255'],
             'sort' => ['nullable', Rule::in(self::SORTABLE)],
@@ -46,6 +46,8 @@ class ListApplicationsRequest extends FormRequest
     {
         return [
             'follow_up.in' => 'The follow_up filter must be either due or overdue.',
+            'applied_from.date_format' => 'The applied_from date must use the YYYY-MM-DD format.',
+            'applied_to.date_format' => 'The applied_to date must use the YYYY-MM-DD format.',
             'sort.in' => 'The sort column must be one of: '.implode(', ', self::SORTABLE).'.',
             'direction.in' => 'The direction must be either asc or desc.',
         ];
