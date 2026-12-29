@@ -188,6 +188,7 @@ paths:
           schema: { type: integer, minimum: 1, maximum: 100, default: 15 }
         - name: page
           in: query
+          description: Page number from 1 upwards. A value below 1, or one that is not a whole number, is rejected with a 422.
           schema: { type: integer, minimum: 1, default: 1 }
       responses:
         '200':
@@ -385,6 +386,7 @@ paths:
           schema: { type: integer, minimum: 1, maximum: 100, default: 15 }
         - name: page
           in: query
+          description: Page number from 1 upwards. A value below 1, or one that is not a whole number, is rejected with a 422.
           schema: { type: integer, minimum: 1, default: 1 }
       responses:
         '200':
@@ -912,6 +914,7 @@ paths:
           schema: { type: integer, minimum: 1, maximum: 100, default: 15 }
         - name: page
           in: query
+          description: Page number from 1 upwards. A value below 1, or one that is not a whole number, is rejected with a 422.
           schema: { type: integer, minimum: 1, default: 1 }
       responses:
         '200':

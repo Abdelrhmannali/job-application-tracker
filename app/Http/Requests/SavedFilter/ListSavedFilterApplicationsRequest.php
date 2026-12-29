@@ -2,12 +2,12 @@
 
 namespace App\Http\Requests\SavedFilter;
 
-use App\Http\Requests\Concerns\ValidatesPerPage;
+use App\Http\Requests\Concerns\ValidatesPagination;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ListSavedFilterApplicationsRequest extends FormRequest
 {
-    use ValidatesPerPage;
+    use ValidatesPagination;
 
     public function authorize(): bool
     {
@@ -20,7 +20,7 @@ class ListSavedFilterApplicationsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'per_page' => $this->perPageRules(),
+            ...$this->paginationRules(),
         ];
     }
 }

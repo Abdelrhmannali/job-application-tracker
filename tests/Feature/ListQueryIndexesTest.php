@@ -53,6 +53,26 @@ class ListQueryIndexesTest extends TestCase
         $this->assertSame(['On The Day'], array_column($response->json('data'), 'role'));
     }
 
+    public function test_the_index_migration_rolls_back_and_reapplies(): void
+    {
+        $migration = require database_path('migrations/2026_12_28_000001_add_indexes_for_list_filters.php');
+
+        $this->assertTrue($this->hasIndex('applications', ['user_id', 'follow_up_date']));
+        $this->assertTrue($this->hasIndex('companies', ['user_id', 'created_at']));
+
+        $migration->down();
+
+        $this->assertFalse($this->hasIndex('applications', ['user_id', 'follow_up_date']));
+        $this->assertFalse($this->hasIndex('applications', ['user_id', 'created_at']));
+        $this->assertFalse($this->hasIndex('companies', ['user_id', 'created_at']));
+        $this->assertFalse($this->hasIndex('interviews', ['completed', 'scheduled_at']));
+
+        $migration->up();
+
+        $this->assertTrue($this->hasIndex('applications', ['user_id', 'follow_up_date']));
+        $this->assertTrue($this->hasIndex('interviews', ['completed', 'scheduled_at']));
+    }
+
     /**
      * @param  array<int, string>  $columns
      */

@@ -50,6 +50,53 @@ class PaginationValidationTest extends TestCase
             ->assertJsonValidationErrors('per_page');
     }
 
+    public function test_an_invalid_page_number_is_rejected(): void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        foreach (['0', '-1', 'two'] as $value) {
+            $this->getJson('/api/applications?page='.$value)
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors('page');
+        }
+
+        $this->getJson('/api/companies?page=0')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('page');
+    }
+
+    public function test_an_invalid_page_number_is_rejected_when_running_a_saved_filter(): void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $filter = $this->postJson('/api/saved-filters', [
+            'name' => 'Backend roles',
+            'filters' => ['search' => 'backend'],
+        ])->assertCreated();
+
+        $this->getJson('/api/saved-filters/'.$filter->json('data.id').'/applications?page=0')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('page');
+    }
+
+    public function test_a_valid_page_number_still_paginates(): void
+    {
+        $user = User::factory()->create();
+        $company = Company::factory()->for($user)->create();
+        Application::factory()->for($user)->for($company)->count(3)->create();
+        Sanctum::actingAs($user);
+
+        $first = $this->getJson('/api/applications?per_page=2&page=1')->assertOk();
+        $second = $this->getJson('/api/applications?per_page=2&page=2')->assertOk();
+
+        $this->assertCount(2, $first->json('data'));
+        $this->assertCount(1, $second->json('data'));
+        $this->assertSame(2, $second->json('meta.current_page'));
+        $this->assertNotSame($first->json('data.0.id'), $second->json('data.0.id'));
+    }
+
     public function test_a_valid_page_size_is_honoured(): void
     {
         $user = User::factory()->create();

@@ -22,7 +22,7 @@ Built with Laravel, token authentication through Sanctum, and a test suite that 
 - **Rate limiting** - 10 attempts per minute per IP on registration and login, 60 requests per minute per user on every authenticated endpoint; the answer is a JSON `429`.
 - **Ownership** - one policy per model (`ApplicationPolicy`, `CompanyPolicy`, `InterviewPolicy`, `SavedFilterPolicy`) decides who may view, update, delete or restore a record, and controllers ask the policy rather than filtering queries by hand. A refusal is rendered as `404`, not `403`, so ids are never confirmed.
 - **Validation** - dedicated form requests with per-field messages, including "salary_min must not be greater than salary_max". Every query input is validated the same way: the application list and CSV export share one form request, the company list has its own, a shared rule checks the page size on every paginated list, and the interview lists validate their completion, date and day-window filters. Nothing is silently ignored or clamped.
-- **Tests** - 137 feature tests covering auth, CRUD, validation, filtering and filter validation, pagination limits, query indexes, follow-ups, saved filters, status history, reminders, soft deletes, rate limiting, docs coverage and cross-user isolation, plus unit tests for the status enum.
+- **Tests** - 141 feature tests covering auth, CRUD, validation, filtering and filter validation, pagination limits, query indexes and migration rollback, follow-ups, saved filters, status history, reminders, soft deletes, rate limiting, docs coverage and cross-user isolation, plus unit tests for the status enum.
 - **CI** - GitHub Actions runs the test suite on PHP 8.4, checks code style with Pint, and builds the Docker image.
 - **Docker** - a `Dockerfile` for the app and a `docker-compose.yml` with MySQL 8.4.
 
@@ -254,6 +254,7 @@ Use `GET /api/applications/{id}/interviews?completed=0&scheduled_from=2026-12-01
 | `search` | applications, companies | `?search=platform` |
 | `sort`, `direction` | applications (`applied_at`, `follow_up_date`, `created_at`, `role`, `status`, `salary_min`, `salary_max`), companies (`name`, `created_at`, `applications_count`) | `?sort=applied_at&direction=asc` |
 | `per_page` | all lists | `?per_page=50` (1-100; anything else answers `422`) |
+| `page` | all lists | `?page=2` (1 or more; anything else answers `422`) |
 
 Paginated responses carry `data`, `links` and `meta` (`current_page`, `last_page`, `per_page`, `total`).
 
@@ -261,7 +262,7 @@ The date filters compare ranges rather than wrapping the column in a date functi
 
 The application list, the CSV export and the company list validate their filters instead of ignoring what they do not understand. An unknown `status`, a non-numeric `company_id`, an unparsable date, a `follow_up` other than `due` or `overdue`, an unknown `sort` column, a `direction` other than `asc` or `desc`, or a search term over 255 characters answers `422` with the offending field in `errors`. An empty value such as `?follow_up=` counts as no filter. The company list used to fall back to sorting by name when it was given a column it did not know; it now answers `422` like the rest.
 
-The page size is validated the same way on every paginated list - applications, companies and a saved filter's applications. `per_page` must be a whole number from 1 to 100; a value outside that range used to be clamped to the nearest bound and now answers `422`. Leaving it out, or sending it empty, keeps the default of 15.
+The page size is validated the same way on every paginated list - applications, companies and a saved filter's applications. `per_page` must be a whole number from 1 to 100; a value outside that range used to be clamped to the nearest bound and now answers `422`. `page` must be a whole number from 1 upwards; a value below that used to be read as page 1 and now answers `422`. Leaving either out, or sending it empty, keeps the default of 15 rows and page 1.
 
 ### Saved filters
 
@@ -314,7 +315,7 @@ Reminders go out on the `mail` channel, so set `MAIL_MAILER` and the mail settin
 ## Testing
 
 ```bash
-php artisan test          # 137 feature tests and 4 unit tests
+php artisan test          # 141 feature tests and 4 unit tests
 vendor/bin/pint --test    # code style
 ```
 
