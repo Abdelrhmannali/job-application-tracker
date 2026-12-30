@@ -84,7 +84,7 @@ paths:
                 device_name: { type: string, maxLength: 255, description: Label for the issued token }
       responses:
         '201': { $ref: '#/components/responses/TokenIssued' }
-        '429': { description: Too many attempts, limit is 10 per minute }
+        '429': { description: 'Too many attempts, limit is 10 per minute' }
         '422': { $ref: '#/components/responses/ValidationError' }
 
   /login:
@@ -105,7 +105,7 @@ paths:
                 device_name: { type: string, maxLength: 255 }
       responses:
         '200': { $ref: '#/components/responses/TokenIssued' }
-        '429': { description: Too many attempts, limit is 10 per minute }
+        '429': { description: 'Too many attempts, limit is 10 per minute' }
         '422': { $ref: '#/components/responses/ValidationError' }
 
   /user:
@@ -289,6 +289,33 @@ paths:
     patch:
       tags: [Companies]
       summary: Update a company
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, maxLength: 255 }
+                website: { type: string, format: uri, maxLength: 2048, nullable: true }
+                location: { type: string, maxLength: 255, nullable: true }
+                notes: { type: string, maxLength: 5000, nullable: true }
+      responses:
+        '200':
+          description: Company updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Company' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '429': { $ref: '#/components/responses/TooManyAttempts' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    put:
+      tags: [Companies]
+      summary: Update a company (same body as PATCH)
       requestBody:
         required: true
         content:
@@ -605,6 +632,31 @@ paths:
         '429': { $ref: '#/components/responses/TooManyAttempts' }
         '404': { $ref: '#/components/responses/NotFound' }
         '422': { $ref: '#/components/responses/ValidationError' }
+    put:
+      tags: [Applications]
+      summary: Update an application (same body as PATCH)
+      description: >-
+        Omitted fields stay unchanged. Send null to clear a nullable field.
+        If only one salary bound changes, the resulting range is checked against the saved bound.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ApplicationUpdate' }
+            example: { status: interview }
+      responses:
+        '200':
+          description: Application updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Application' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '429': { $ref: '#/components/responses/TooManyAttempts' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
     delete:
       tags: [Applications]
       summary: Soft delete an application with its interviews
@@ -806,6 +858,35 @@ paths:
         '429': { $ref: '#/components/responses/TooManyAttempts' }
         '404': { $ref: '#/components/responses/NotFound' }
         '422': { $ref: '#/components/responses/ValidationError' }
+    put:
+      tags: [Interviews]
+      summary: Update or complete an interview (same body as PATCH)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                type: { $ref: '#/components/schemas/InterviewType' }
+                scheduled_at: { type: string, format: date-time }
+                duration_minutes: { type: integer, minimum: 5, maximum: 600, nullable: true }
+                location: { type: string, maxLength: 255, nullable: true }
+                notes: { type: string, maxLength: 5000, nullable: true }
+                completed: { type: boolean }
+      responses:
+        '200':
+          description: Interview updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Interview' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '429': { $ref: '#/components/responses/TooManyAttempts' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
     delete:
       tags: [Interviews]
       summary: Soft delete an interview
@@ -874,6 +955,27 @@ paths:
     patch:
       tags: [SavedFilters]
       summary: Rename a saved filter or replace its filters
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SavedFilterUpdate' }
+      responses:
+        '200':
+          description: The updated saved filter
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/SavedFilter' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '429': { $ref: '#/components/responses/TooManyAttempts' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    put:
+      tags: [SavedFilters]
+      summary: Rename a saved filter or replace its filters (same body as PATCH)
       requestBody:
         required: true
         content:

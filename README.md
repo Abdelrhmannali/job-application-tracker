@@ -22,7 +22,7 @@ Built with Laravel, token authentication through Sanctum, and a test suite that 
 - **Rate limiting** - 10 attempts per minute per IP on registration and login, 60 requests per minute per user on every authenticated endpoint; the answer is a JSON `429`.
 - **Ownership** - one policy per model (`ApplicationPolicy`, `CompanyPolicy`, `InterviewPolicy`, `SavedFilterPolicy`) decides who may view, update, delete or restore a record, and controllers ask the policy rather than filtering queries by hand. A refusal is rendered as `404`, not `403`, so ids are never confirmed.
 - **Validation** - dedicated form requests with per-field messages, including "salary_min must not be greater than salary_max". Every query input is validated the same way: the application list and CSV export share one form request, the company list has its own, a shared rule checks the page size on every paginated list, and the interview lists validate their completion, date and day-window filters. Nothing is silently ignored or clamped.
-- **Tests** - 141 feature tests covering auth, CRUD, validation, filtering and filter validation, pagination limits, query indexes and migration rollback, follow-ups, saved filters, status history, reminders, soft deletes, rate limiting, docs coverage and cross-user isolation, plus unit tests for the status enum.
+- **Tests** - 145 feature tests covering auth, CRUD, validation, filtering and filter validation, pagination limits, query indexes and migration rollback, OpenAPI parity, follow-ups, saved filters, status history, reminders, soft deletes, rate limiting, docs coverage and cross-user isolation, plus unit tests for the status enum.
 - **CI** - GitHub Actions runs the test suite on PHP 8.4, checks code style with Pint, and builds the Docker image.
 - **Docker** - a `Dockerfile` for the app and a `docker-compose.yml` with MySQL 8.4.
 
@@ -107,7 +107,7 @@ All endpoints are prefixed with `/api`. Authenticated endpoints expect `Authoriz
 | DELETE | `/api/saved-filters/{id}` | Delete a saved filter | Yes |
 | GET | `/api/saved-filters/{id}/applications` | List the applications that match a saved filter | Yes |
 
-The full spec is in [docs/openapi.yaml](docs/openapi.yaml), ready for Swagger UI, Postman or Insomnia, with response examples captured from the running API. A ready-to-import Postman collection lives at [docs/postman_collection.json](docs/postman_collection.json): import it, set the `base_url` variable, and the Register and Login requests store the returned token for every other request automatically. The collection includes both PATCH and PUT for updates, and a test checks every API method and path except HEAD. Optional query examples are disabled until you turn them on.
+The full spec is in [docs/openapi.yaml](docs/openapi.yaml), ready for Swagger UI, Postman or Insomnia, with response examples captured from the running API. A test parses it with the YAML parser and checks that every API route and method appears in it and that it documents nothing the router does not serve, so the spec cannot drift from the code. The spec documents both PATCH and PUT for updates. A ready-to-import Postman collection lives at [docs/postman_collection.json](docs/postman_collection.json): import it, set the `base_url` variable, and the Register and Login requests store the returned token for every other request automatically. The collection includes both PATCH and PUT for updates, and a test checks every API method and path except HEAD. Optional query examples are disabled until you turn them on.
 
 ### Restoring deleted records
 
@@ -315,7 +315,7 @@ Reminders go out on the `mail` channel, so set `MAIL_MAILER` and the mail settin
 ## Testing
 
 ```bash
-php artisan test          # 141 feature tests and 4 unit tests
+php artisan test          # 145 feature tests and 4 unit tests
 vendor/bin/pint --test    # code style
 ```
 
