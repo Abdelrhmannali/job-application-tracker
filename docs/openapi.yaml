@@ -174,7 +174,7 @@ paths:
       parameters:
         - name: search
           in: query
-          description: Matches the company name
+          description: Matches the company name, anywhere inside it. % and _ are matched literally, not as wildcards.
           schema: { type: string }
         - name: sort
           in: query
@@ -399,7 +399,7 @@ paths:
           schema: { type: string, enum: [due, overdue] }
         - name: search
           in: query
-          description: Matches the role or the company name
+          description: Matches the role or the company name, anywhere inside it. % and _ are matched literally, not as wildcards.
           schema: { type: string }
         - name: sort
           in: query
@@ -525,7 +525,7 @@ paths:
           schema: { type: string, enum: [due, overdue] }
         - name: search
           in: query
-          description: Matches the role or the company name
+          description: Matches the role or the company name, anywhere inside it. % and _ are matched literally, not as wildcards.
           schema: { type: string }
       responses:
         '200':
@@ -1223,7 +1223,7 @@ components:
       properties:
         status: { $ref: '#/components/schemas/ApplicationStatus' }
         company_id: { type: integer, nullable: true, description: Must be one of the user's companies }
-        search: { type: string, maxLength: 255, nullable: true, description: Matches the role or the company name }
+        search: { type: string, maxLength: 255, nullable: true, description: 'Matches the role or the company name, anywhere inside it. % and _ are matched literally, not as wildcards.' }
         applied_from: { type: string, format: date, nullable: true }
         applied_to: { type: string, format: date, nullable: true, description: Not before applied_from }
         follow_up: { type: string, enum: [due, overdue], nullable: true, description: Follow-up date is today (due) or in the past (overdue) }

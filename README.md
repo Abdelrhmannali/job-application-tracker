@@ -22,7 +22,7 @@ Built with Laravel, token authentication through Sanctum, and a test suite that 
 - **Rate limiting** - 10 attempts per minute per IP on registration and login, 60 requests per minute per user on every authenticated endpoint; the answer is a JSON `429`.
 - **Ownership** - one policy per model (`ApplicationPolicy`, `CompanyPolicy`, `InterviewPolicy`, `SavedFilterPolicy`) decides who may view, update, delete or restore a record, and controllers ask the policy rather than filtering queries by hand. A refusal is rendered as `404`, not `403`, so ids are never confirmed.
 - **Validation** - dedicated form requests with per-field messages, including "salary_min must not be greater than salary_max". Every query input is validated the same way: the application list and CSV export share one form request, the company list has its own, a shared rule checks the page size on every paginated list, and the interview lists validate their completion, date and day-window filters. Nothing is silently ignored or clamped.
-- **Tests** - 145 feature tests covering auth, CRUD, validation, filtering and filter validation, pagination limits, query indexes and migration rollback, OpenAPI parity, follow-ups, saved filters, status history, reminders, soft deletes, rate limiting, docs coverage and cross-user isolation, plus unit tests for the status enum.
+- **Tests** - 151 feature tests covering auth, CRUD, validation, filtering and filter validation, literal search, pagination limits, query indexes and migration rollback, OpenAPI parity, follow-ups, saved filters, status history, reminders, soft deletes, rate limiting, docs coverage and cross-user isolation, plus unit tests for the status enum.
 - **CI** - GitHub Actions runs the test suite on PHP 8.4, checks code style with Pint, and builds the Docker image.
 - **Docker** - a `Dockerfile` for the app and a `docker-compose.yml` with MySQL 8.4.
 
@@ -260,6 +260,8 @@ Paginated responses carry `data`, `links` and `meta` (`current_page`, `last_page
 
 The date filters compare ranges rather than wrapping the column in a date function, so they can use the indexes the API ships with: applications on `(user_id, follow_up_date)` and `(user_id, created_at)`, companies on `(user_id, created_at)`, and interviews on `(completed, scheduled_at)` next to the existing `(application_id, scheduled_at)`. `applied_from`, `applied_to` and the interview dates take `YYYY-MM-DD`.
 
+`search` matches anywhere inside the role or company name, and the term is matched literally: `%` and `_` are ordinary characters, so `?search=50%` finds the roles that contain `50%` and `?search=%` finds nothing rather than everything.
+
 The application list, the CSV export and the company list validate their filters instead of ignoring what they do not understand. An unknown `status`, a non-numeric `company_id`, an unparsable date, a `follow_up` other than `due` or `overdue`, an unknown `sort` column, a `direction` other than `asc` or `desc`, or a search term over 255 characters answers `422` with the offending field in `errors`. An empty value such as `?follow_up=` counts as no filter. The company list used to fall back to sorting by name when it was given a column it did not know; it now answers `422` like the rest.
 
 The page size is validated the same way on every paginated list - applications, companies and a saved filter's applications. `per_page` must be a whole number from 1 to 100; a value outside that range used to be clamped to the nearest bound and now answers `422`. `page` must be a whole number from 1 upwards; a value below that used to be read as page 1 and now answers `422`. Leaving either out, or sending it empty, keeps the default of 15 rows and page 1.
@@ -315,7 +317,7 @@ Reminders go out on the `mail` channel, so set `MAIL_MAILER` and the mail settin
 ## Testing
 
 ```bash
-php artisan test          # 145 feature tests and 4 unit tests
+php artisan test          # 151 feature tests and 4 unit tests
 vendor/bin/pint --test    # code style
 ```
 

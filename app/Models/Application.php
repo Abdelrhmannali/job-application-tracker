@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ApplicationStatus;
+use App\Support\LikeSearch;
 use Database\Factories\ApplicationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -79,11 +80,11 @@ class Application extends Model
                 }
             })
             ->when(filled($filters['search'] ?? null), function (Builder $query) use ($filters) {
-                $term = '%'.$filters['search'].'%';
+                $term = LikeSearch::pattern((string) $filters['search']);
 
                 $query->where(function (Builder $query) use ($term) {
-                    $query->where('role', 'like', $term)
-                        ->orWhereHas('company', fn (Builder $company) => $company->where('name', 'like', $term));
+                    $query->whereRaw(LikeSearch::condition('role'), [$term])
+                        ->orWhereHas('company', fn (Builder $company) => $company->whereRaw(LikeSearch::condition('name'), [$term]));
                 });
             });
     }

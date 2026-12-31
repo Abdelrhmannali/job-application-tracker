@@ -8,6 +8,7 @@ use App\Http\Requests\Company\StoreCompanyRequest;
 use App\Http\Requests\Company\UpdateCompanyRequest;
 use App\Http\Resources\CompanyResource;
 use App\Models\Company;
+use App\Support\LikeSearch;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
@@ -26,9 +27,7 @@ class CompanyController extends Controller
         $companies = $request->user()->companies()
             ->withCount('applications')
             ->when($request->filled('search'), function ($query) use ($request) {
-                $term = '%'.$request->string('search').'%';
-
-                $query->where('name', 'like', $term);
+                $query->whereRaw(LikeSearch::condition('name'), [LikeSearch::pattern($request->string('search')->toString())]);
             })
             ->orderBy($sort, $request->direction())
             ->orderBy('id')
