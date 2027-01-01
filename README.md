@@ -22,7 +22,7 @@ Built with Laravel, token authentication through Sanctum, and a test suite that 
 - **Rate limiting** - 10 attempts per minute per IP on registration and login, 60 requests per minute per user on every authenticated endpoint; the answer is a JSON `429`.
 - **Ownership** - one policy per model (`ApplicationPolicy`, `CompanyPolicy`, `InterviewPolicy`, `SavedFilterPolicy`) decides who may view, update, delete or restore a record, and controllers ask the policy rather than filtering queries by hand. A refusal is rendered as `404`, not `403`, so ids are never confirmed.
 - **Validation** - dedicated form requests with per-field messages, including "salary_min must not be greater than salary_max". Every query input is validated the same way: the application list and CSV export share one form request, the company list has its own, a shared rule checks the page size on every paginated list, and the interview lists validate their completion, date and day-window filters. Nothing is silently ignored or clamped.
-- **Tests** - 151 feature tests covering auth, CRUD, validation, filtering and filter validation, literal search, pagination limits, query indexes and migration rollback, OpenAPI parity, follow-ups, saved filters, status history, reminders, soft deletes, rate limiting, docs coverage and cross-user isolation, plus unit tests for the status enum.
+- **Tests** - 153 feature tests covering auth, CRUD, validation, filtering and filter validation, literal search, pagination limits, query indexes and migration rollback, OpenAPI and README parity, follow-ups, saved filters, status history, reminders, soft deletes, rate limiting, docs coverage and cross-user isolation, plus unit tests for the status enum.
 - **CI** - GitHub Actions runs the test suite on PHP 8.4, checks code style with Pint, and builds the Docker image.
 - **Docker** - a `Dockerfile` for the app and a `docker-compose.yml` with MySQL 8.4.
 
@@ -84,12 +84,14 @@ All endpoints are prefixed with `/api`. Authenticated endpoints expect `Authoriz
 | POST | `/api/companies` | Create a company | Yes |
 | GET | `/api/companies/{id}` | Show a company | Yes |
 | PATCH | `/api/companies/{id}` | Update a company | Yes |
+| PUT | `/api/companies/{id}` | Update a company (same body as PATCH) | Yes |
 | DELETE | `/api/companies/{id}` | Soft delete a company with its applications | Yes |
 | POST | `/api/companies/{id}/restore` | Restore a soft-deleted company with its applications | Yes |
 | GET | `/api/applications` | List applications (filter by status, company, `applied_from`/`applied_to` dates or `follow_up=due\|overdue`; search, sort, paginate) | Yes |
 | POST | `/api/applications` | Track a new application | Yes |
 | GET | `/api/applications/{id}` | Show an application with its interviews | Yes |
 | PATCH | `/api/applications/{id}` | Update an application | Yes |
+| PUT | `/api/applications/{id}` | Update an application (same body as PATCH) | Yes |
 | DELETE | `/api/applications/{id}` | Soft delete an application with its interviews | Yes |
 | POST | `/api/applications/{id}/restore` | Restore a soft-deleted application with its interviews | Yes |
 | GET | `/api/applications/{id}/interviews` | List the interviews of an application (filter by completion and scheduled date) | Yes |
@@ -99,13 +101,17 @@ All endpoints are prefixed with `/api`. Authenticated endpoints expect `Authoriz
 | GET | `/api/interviews/upcoming` | Upcoming incomplete interviews across all applications, soonest first (optional `?days=N` window, 1-365) | Yes |
 | GET | `/api/interviews/{id}` | Show an interview | Yes |
 | PATCH | `/api/interviews/{id}` | Update or complete an interview | Yes |
+| PUT | `/api/interviews/{id}` | Update or complete an interview (same body as PATCH) | Yes |
 | DELETE | `/api/interviews/{id}` | Soft delete an interview | Yes |
 | GET | `/api/saved-filters` | List the saved filters of the current user | Yes |
 | POST | `/api/saved-filters` | Save a named set of application filters | Yes |
 | GET | `/api/saved-filters/{id}` | Show a saved filter | Yes |
 | PATCH | `/api/saved-filters/{id}` | Rename a saved filter or change its filters | Yes |
+| PUT | `/api/saved-filters/{id}` | Rename a saved filter or change its filters (same body as PATCH) | Yes |
 | DELETE | `/api/saved-filters/{id}` | Delete a saved filter | Yes |
 | GET | `/api/saved-filters/{id}/applications` | List the applications that match a saved filter | Yes |
+
+The table above is checked against the router by a test, which also checks that each row says correctly whether the endpoint needs a token, so a new route cannot be added without a row here.
 
 The full spec is in [docs/openapi.yaml](docs/openapi.yaml), ready for Swagger UI, Postman or Insomnia, with response examples captured from the running API. A test parses it with the YAML parser and checks that every API route and method appears in it and that it documents nothing the router does not serve, so the spec cannot drift from the code. The spec documents both PATCH and PUT for updates. A ready-to-import Postman collection lives at [docs/postman_collection.json](docs/postman_collection.json): import it, set the `base_url` variable, and the Register and Login requests store the returned token for every other request automatically. The collection includes both PATCH and PUT for updates, and a test checks every API method and path except HEAD. Optional query examples are disabled until you turn them on.
 
@@ -317,7 +323,7 @@ Reminders go out on the `mail` channel, so set `MAIL_MAILER` and the mail settin
 ## Testing
 
 ```bash
-php artisan test          # 151 feature tests and 4 unit tests
+php artisan test          # 153 feature tests and 4 unit tests
 vendor/bin/pint --test    # code style
 ```
 
