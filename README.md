@@ -18,11 +18,11 @@ Built with Laravel, token authentication through Sanctum, and a test suite that 
 - **Status timeline** - every application keeps a history of the statuses it has been through, written automatically on create and on each status change.
 - **Interview reminders** - an `interviews:remind` command emails the owner about interviews coming up, once per interview, so a date does not slip past unnoticed.
 - **CSV export** - `GET /api/applications/export` streams the same filtered list as a CSV file, with formula-looking cells neutralised so a spreadsheet cannot be tricked into running them.
-- **Soft deletes** - deleting a company, application or interview keeps the row and hides it from every listing, lookup and export. Deleting a company or application also deletes its active children. Restore only brings back children deleted by that cascade, so separately deleted records stay in the trash.
+- **Soft deletes** - deleting a company, application or interview keeps the row and hides it from every listing, lookup and export. Deleting a company or application also deletes its active children. Restore only brings back children deleted by that cascade, so separately deleted records stay in the trash. `?trashed=only` and `?trashed=with` on the application and company lists show what is in there before you restore anything.
 - **Rate limiting** - 10 attempts per minute per IP on registration and login, 60 requests per minute per user on every authenticated endpoint; the answer is a JSON `429`.
 - **Ownership** - one policy per model (`ApplicationPolicy`, `CompanyPolicy`, `InterviewPolicy`, `SavedFilterPolicy`) decides who may view, update, delete or restore a record, and controllers ask the policy rather than filtering queries by hand. A refusal is rendered as `404`, not `403`, so ids are never confirmed.
 - **Validation** - dedicated form requests with per-field messages, including "salary_min must not be greater than salary_max". Every query input is validated the same way: the application list and CSV export share one form request, the company list has its own, a shared rule checks the page size on every paginated list, and the interview lists validate their completion, date and day-window filters. Nothing is silently ignored or clamped.
-- **Tests** - 153 feature tests covering auth, CRUD, validation, filtering and filter validation, literal search, pagination limits, query indexes and migration rollback, OpenAPI and README parity, follow-ups, saved filters, status history, reminders, soft deletes, rate limiting, docs coverage and cross-user isolation, plus unit tests for the status enum.
+- **Tests** - 160 feature tests covering auth, CRUD, validation, filtering and filter validation, literal search, trash listing, pagination limits, query indexes and migration rollback, OpenAPI and README parity, follow-ups, saved filters, status history, reminders, soft deletes, rate limiting, docs coverage and cross-user isolation, plus unit tests for the status enum.
 - **CI** - GitHub Actions runs the test suite on PHP 8.4, checks code style with Pint, and builds the Docker image.
 - **Docker** - a `Dockerfile` for the app and a `docker-compose.yml` with MySQL 8.4.
 
@@ -80,14 +80,14 @@ All endpoints are prefixed with `/api`. Authenticated endpoints expect `Authoriz
 | GET | `/api/user` | The authenticated user | Yes |
 | POST | `/api/logout` | Revoke the current token | Yes |
 | GET | `/api/stats` | Totals, counts per status, response and interview rates, upcoming interviews | Yes |
-| GET | `/api/companies` | List companies with application counts (search, sort, paginate) | Yes |
+| GET | `/api/companies` | List companies with application counts (search, sort, paginate, `trashed=only\|with`) | Yes |
 | POST | `/api/companies` | Create a company | Yes |
 | GET | `/api/companies/{id}` | Show a company | Yes |
 | PATCH | `/api/companies/{id}` | Update a company | Yes |
 | PUT | `/api/companies/{id}` | Update a company (same body as PATCH) | Yes |
 | DELETE | `/api/companies/{id}` | Soft delete a company with its applications | Yes |
 | POST | `/api/companies/{id}/restore` | Restore a soft-deleted company with its applications | Yes |
-| GET | `/api/applications` | List applications (filter by status, company, `applied_from`/`applied_to` dates or `follow_up=due\|overdue`; search, sort, paginate) | Yes |
+| GET | `/api/applications` | List applications (filter by status, company, `applied_from`/`applied_to` dates, `follow_up=due\|overdue` or `trashed=only\|with`; search, sort, paginate) | Yes |
 | POST | `/api/applications` | Track a new application | Yes |
 | GET | `/api/applications/{id}` | Show an application with its interviews | Yes |
 | PATCH | `/api/applications/{id}` | Update an application | Yes |
@@ -120,6 +120,8 @@ The full spec is in [docs/openapi.yaml](docs/openapi.yaml), ready for Swagger UI
 When creating or moving an application, `company_id` must point to one of your active companies. A deleted company is rejected with a `422` validation error until it is restored.
 
 Restore a company before restoring an individual application under it. An application restore returns `409` while its company is deleted. If you upgrade from an older version, already-deleted records have no cascade marker and will not be restored automatically. You can restore those applications individually after restoring their company. There is no standalone interview restore endpoint.
+
+Deleted records stay out of every listing, lookup and export until you ask for them: `GET /api/applications?trashed=only` lists just the trash, `?trashed=with` lists the trash alongside everything else, and leaving the parameter out keeps the default of active records only. The company list takes the same filter, and the CSV export follows it too, so the trash can be reviewed before anything is restored.
 
 ### Health checks
 
@@ -257,6 +259,7 @@ Use `GET /api/applications/{id}/interviews?completed=0&scheduled_from=2026-12-01
 | `company_id` | applications | `?company_id=3` |
 | `applied_from`, `applied_to` | applications | `?applied_from=2026-12-01&applied_to=2026-12-31` (`YYYY-MM-DD`, both inclusive) |
 | `follow_up` | applications | `?follow_up=overdue` (`due` or `overdue`) |
+| `trashed` | applications, companies | `?trashed=only` (`only` or `with`; leave it out for active records) |
 | `search` | applications, companies | `?search=platform` |
 | `sort`, `direction` | applications (`applied_at`, `follow_up_date`, `created_at`, `role`, `status`, `salary_min`, `salary_max`), companies (`name`, `created_at`, `applications_count`) | `?sort=applied_at&direction=asc` |
 | `per_page` | all lists | `?per_page=50` (1-100; anything else answers `422`) |
@@ -323,7 +326,7 @@ Reminders go out on the `mail` channel, so set `MAIL_MAILER` and the mail settin
 ## Testing
 
 ```bash
-php artisan test          # 153 feature tests and 4 unit tests
+php artisan test          # 160 feature tests and 4 unit tests
 vendor/bin/pint --test    # code style
 ```
 

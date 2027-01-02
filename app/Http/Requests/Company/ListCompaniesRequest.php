@@ -29,6 +29,7 @@ class ListCompaniesRequest extends FormRequest
             'search' => ['nullable', 'string', 'max:255'],
             'sort' => ['nullable', Rule::in(self::SORTABLE)],
             'direction' => ['nullable', Rule::in(['asc', 'desc'])],
+            'trashed' => ['nullable', Rule::in(['only', 'with'])],
             ...$this->paginationRules(),
         ];
     }
@@ -41,6 +42,7 @@ class ListCompaniesRequest extends FormRequest
         return [
             'sort.in' => 'The sort column must be one of: '.implode(', ', self::SORTABLE).'.',
             'direction.in' => 'The direction must be either asc or desc.',
+            'trashed.in' => 'The trashed filter must be either only or with.',
         ];
     }
 
@@ -52,5 +54,13 @@ class ListCompaniesRequest extends FormRequest
     public function direction(): string
     {
         return $this->string('direction')->toString() === 'desc' ? 'desc' : 'asc';
+    }
+
+    /**
+     * Which soft-deleted records the listing should include, if any.
+     */
+    public function trashed(): ?string
+    {
+        return $this->validated('trashed');
     }
 }

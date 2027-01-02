@@ -25,6 +25,8 @@ class CompanyController extends Controller
         $sort = in_array($sort, ListCompaniesRequest::SORTABLE, true) ? $sort : 'name';
 
         $companies = $request->user()->companies()
+            ->when($request->trashed() === 'only', fn ($query) => $query->onlyTrashed())
+            ->when($request->trashed() === 'with', fn ($query) => $query->withTrashed())
             ->withCount('applications')
             ->when($request->filled('search'), function ($query) use ($request) {
                 $query->whereRaw(LikeSearch::condition('name'), [LikeSearch::pattern($request->string('search')->toString())]);

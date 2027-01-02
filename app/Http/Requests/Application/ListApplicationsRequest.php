@@ -32,6 +32,7 @@ class ListApplicationsRequest extends FormRequest
             'applied_from' => ['nullable', 'date_format:Y-m-d'],
             'applied_to' => ['nullable', 'date_format:Y-m-d'],
             'follow_up' => ['nullable', Rule::in(['due', 'overdue'])],
+            'trashed' => ['nullable', Rule::in(['only', 'with'])],
             'search' => ['nullable', 'string', 'max:255'],
             'sort' => ['nullable', Rule::in(self::SORTABLE)],
             'direction' => ['nullable', Rule::in(['asc', 'desc'])],
@@ -46,6 +47,7 @@ class ListApplicationsRequest extends FormRequest
     {
         return [
             'follow_up.in' => 'The follow_up filter must be either due or overdue.',
+            'trashed.in' => 'The trashed filter must be either only or with.',
             'applied_from.date_format' => 'The applied_from date must use the YYYY-MM-DD format.',
             'applied_to.date_format' => 'The applied_to date must use the YYYY-MM-DD format.',
             'sort.in' => 'The sort column must be one of: '.implode(', ', self::SORTABLE).'.',
@@ -61,6 +63,14 @@ class ListApplicationsRequest extends FormRequest
     public function filters(): array
     {
         return $this->safe()->only(['status', 'company_id', 'applied_from', 'applied_to', 'follow_up', 'search']);
+    }
+
+    /**
+     * Which soft-deleted records the listing should include, if any.
+     */
+    public function trashed(): ?string
+    {
+        return $this->validated('trashed');
     }
 
     public function sort(): string

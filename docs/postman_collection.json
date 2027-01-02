@@ -265,6 +265,11 @@
                                     "key": "page",
                                     "value": "1",
                                     "disabled": true
+                                },
+                                {
+                                    "key": "trashed",
+                                    "value": "only",
+                                    "disabled": true
                                 }
                             ]
                         }
@@ -487,6 +492,11 @@
                                     "key": "page",
                                     "value": "1",
                                     "disabled": true
+                                },
+                                {
+                                    "key": "trashed",
+                                    "value": "only",
+                                    "disabled": true
                                 }
                             ]
                         }
@@ -687,6 +697,11 @@
                                 {
                                     "key": "applied_to",
                                     "value": "2026-12-31",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "trashed",
+                                    "value": "only",
                                     "disabled": true
                                 }
                             ]

@@ -28,6 +28,8 @@ class ApplicationController extends Controller
         $sort = in_array($sort, ListApplicationsRequest::SORTABLE, true) ? $sort : 'created_at';
 
         $applications = $request->user()->applications()
+            ->when($request->trashed() === 'only', fn ($query) => $query->onlyTrashed())
+            ->when($request->trashed() === 'with', fn ($query) => $query->withTrashed())
             ->with('company')
             ->withCount('interviews')
             ->filter($request->filters())
@@ -45,6 +47,8 @@ class ApplicationController extends Controller
     public function export(ListApplicationsRequest $request): StreamedResponse
     {
         $applications = $request->user()->applications()
+            ->when($request->trashed() === 'only', fn ($query) => $query->onlyTrashed())
+            ->when($request->trashed() === 'with', fn ($query) => $query->withTrashed())
             ->with('company')
             ->withCount('interviews')
             ->filter($request->filters())

@@ -182,6 +182,10 @@ paths:
         - name: direction
           in: query
           schema: { type: string, enum: [asc, desc], default: asc }
+        - name: trashed
+          in: query
+          description: only lists just the soft-deleted records, with lists them alongside the active ones; leave it out for active records only
+          schema: { type: string, enum: [only, with] }
         - name: per_page
           in: query
           description: Page size from 1 to 100. A value outside that range, or one that is not a whole number, is rejected with a 422.
@@ -397,6 +401,10 @@ paths:
           in: query
           description: Only applications whose follow-up date is today (due) or in the past (overdue)
           schema: { type: string, enum: [due, overdue] }
+        - name: trashed
+          in: query
+          description: only lists just the soft-deleted records, with lists them alongside the active ones; leave it out for active records only
+          schema: { type: string, enum: [only, with] }
         - name: search
           in: query
           description: Matches the role or the company name, anywhere inside it. % and _ are matched literally, not as wildcards.
@@ -523,6 +531,10 @@ paths:
           in: query
           description: Only applications whose follow-up date is today (due) or in the past (overdue)
           schema: { type: string, enum: [due, overdue] }
+        - name: trashed
+          in: query
+          description: only exports just the soft-deleted records, with exports them alongside the active ones; leave it out for active records only
+          schema: { type: string, enum: [only, with] }
         - name: search
           in: query
           description: Matches the role or the company name, anywhere inside it. % and _ are matched literally, not as wildcards.
